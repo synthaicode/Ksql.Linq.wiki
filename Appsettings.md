@@ -54,3 +54,23 @@
 - 基本 appsettings: `C:\dev\Ksql.Linq\examples\configuration\appsettings.json`
 - 環境別設定例: `C:\dev\Ksql.Linq\examples\configuration\appsettings.Development.json`, `appsettings.Production.json`
 - 拡張マッピング設定: `C:\dev\Ksql.Linq\examples\configuration-mapping\appsettings.json`
+
+**ステートストア（RocksDB）の保存先**
+- テーブルキャッシュ等の RocksDB ルートは `KsqlDsl:Entities[].BaseDirectory` で指定できます。
+- 例:
+```json
+{
+  "KsqlDsl": {
+    "Entities": [
+      {
+        "Entity": "OrderEntity",
+        "SourceTopic": "orders",
+        "EnableCache": true,
+        "StoreName": "orders_store",
+        "BaseDirectory": "/var/lib/ksql_cache"
+      }
+    ]
+  }
+}
+```
+- Tumbling 等での内部ステート（RocksDB）自体はランタイム依存ですが、コンテナでは永続ボリュームへマウントし、`Tumbling.md` の Dockerfile セクションを参考にディレクトリを指定してください。

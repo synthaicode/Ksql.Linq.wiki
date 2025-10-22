@@ -15,6 +15,7 @@
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ.md)
 - [Appsettings](Appsettings.md)
 - [Examples](Examples.md)
+- [Ops-Cautions-Summary](Ops-Cautions-Summary.md)
 
 **Reference**
 - [Architecture-Overview](Architecture-Overview.md)
@@ -26,3 +27,4 @@
 - [Schema-Registry-Policy](Schema-Registry-Policy.md)
 - [Observation-Events](Observation-Events.md)
 - [Ksql-First-Operations](Ksql-First-Operations.md)
+- [Ksql-First-Operations-Update](Ksql-First-Operations-Update.md)

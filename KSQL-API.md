@@ -2,11 +2,11 @@
 
 - 本ページは、Kafka.Ksql.Linq の DSL から生成される KSQL（ksqlDB）の主要機能と対応状況をまとめたものです。詳細な関数/型は `docs/ksql-function-type-mapping.md` を参照してください。
 
-**DDL（作成/置換/破棄）**
+**DDL（作成/安定運用/破棄）**
 - `CREATE STREAM ...` / `CREATE TABLE ...`
 - `CREATE STREAM/TABLE AS SELECT ...`（CSAS/CTAS 相当）
-- `CREATE OR REPLACE ...`（ライブ系の更新時に使用）
-- `DROP STREAM/TABLE`（再作成が必要な場合の運用手順として。自動ではありません）
+- 運用方針: 安定運用のため `CREATE IF NOT EXISTS` を基本とします（`OR REPLACE` は用いない）。
+- `DROP STREAM/TABLE`（スキーマ変更等が必要な場合は計画停止のうえ `DROP`→`CREATE` 手順）
 
 **クエリ（SELECT 系）**
 - `SELECT ... FROM ...`（単一/複数ソース）
@@ -47,4 +47,3 @@
 - ビュー/ToQuery: `C:\dev\Ksql.Linq\examples\view-toquery\Program.cs`（`DEPRECATED.md` 補足）
 - ウィンドウ基礎: `C:\dev\Ksql.Linq\examples\windowing\README.md`
 - ライブ集計購読: `C:\dev\Ksql.Linq\examples\bar-1m-live-consumer\Program.cs`
-

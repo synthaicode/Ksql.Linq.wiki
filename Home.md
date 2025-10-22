@@ -21,6 +21,7 @@ Ksql.Linq Wiki へようこそ
 - [Examples（サンプル参照）](Examples.md)
 - [Tumbling（時間足）](Tumbling.md)
 - [KSQL の API 対応](KSQL-API.md)
+- [Sequence and Observation](Sequence-and-Observation.md)
 
 **参照を取り込んだドキュメント（全文）**
 - [Architecture-Overview](Architecture-Overview.md)

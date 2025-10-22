@@ -42,3 +42,7 @@ ksqlDB オブジェクトのDDL
   }
 }
 ```
+
+運用方針（更新）
+- 安定運用を優先し、ksqlDB の DDL は `CREATE` / `CREATE IF NOT EXISTS` を基本とします。
+- `CREATE OR REPLACE` は使用しません。スキーマやロジックの変更が必要な場合は、計画停止のうえ `DROP <STREAM|TABLE>` → `CREATE ...` の手順を採用します。
