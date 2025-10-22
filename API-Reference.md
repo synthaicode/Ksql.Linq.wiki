@@ -244,3 +244,63 @@ Summary: `ToQuery` produces CSAS/CTAS-style KSQL.
 - `KsqlDsl.KsqlDbUrl`: ksqlDB URL.
 - `KsqlDsl.DlqTopicName`: DLQ topic name.
 - `KsqlDsl.DeserializationErrorPolicy`: policy for deserialization errors.
+
+---
+
+## Practical recipes (concrete usage)
+
+### Basic send/receive
+```csharp
+await ctx.Set<BasicMessage>().AddAsync(new BasicMessage { Id = 1, CreatedAt = DateTime.UtcNow, Text = "Hello" });
+await ctx.Set<BasicMessage>().ForEachAsync(m => { Console.WriteLine(m.Text); return Task.CompletedTask; });
+```
+
+### Headers and metadata
+```csharp
+await ctx.Set<Msg>().AddAsync(new Msg { Id = 1, Text = "hello" }, new() { ["cid"] = Guid.NewGuid().ToString("N") });
+await ctx.Set<Msg>().ForEachAsync((m, headers, meta) => { Console.WriteLine($"{headers.GetValueOrDefault("cid")}@{meta.Partition}:{meta.Offset}"); return Task.CompletedTask; });
+```
+
+### Manual commit (autoCommit: false)
+```csharp
+await ctx.Orders.ForEachAsync((o, h, meta) => { /* process */ ctx.Orders.Commit(o); return Task.CompletedTask; }, autoCommit: false);
+```
+
+### Retry and DLQ
+```csharp
+await ctx.Set<BasicMessage>()
+  .OnError(ErrorAction.DLQ)
+  .WithRetry(3, TimeSpan.FromMilliseconds(200))
+  .ForEachAsync(_ => throw new Exception("fail"));
+
+await foreach (var rec in ctx.Dlq.ReadAsync()) Console.WriteLine(rec.RawText);
+```
+
+### Define a view (ToQuery)
+```csharp
+modelBuilder.Entity<OrderSummary>().ToQuery(q => q
+  .From<Order>()
+  .Join<Customer>((o, c) => o.CustomerId == c.Id)
+  .Where((o, c) => c.IsActive)
+  .Select((o, c) => new OrderSummary { OrderId = o.Id, CustomerName = c.Name }));
+```
+
+### Tumbling (bars) quick pull
+```csharp
+var rows1m = await TimeBucket.ReadAsync<Bar>(ctx, Period.Minutes(1), new[] { broker, symbol }, CancellationToken.None);
+```
+
+---
+
+## Examples (local paths)
+- Hello World: `C:\dev\Ksql.Linq\examples\hello-world\Program.cs`
+- Basic Produce/Consume: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
+- Manual Commit: `C:\dev\Ksql.Linq\examples\manual-commit\Program.cs`
+- Headers/Meta: `C:\dev\Ksql.Linq\examples\headers-meta\Program.cs`
+- Error handling with DLQ: `C:\dev\Ksql.Linq\examples\error-handling-dlq\Program.cs`
+- Tumbling/Windowing: `C:\dev\Ksql.Linq\examples\windowing\README.md`
+
+## Related pages
+- [Appsettings](Appsettings)
+- [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
+- [Tumbling](Tumbling)

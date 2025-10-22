@@ -33,3 +33,30 @@
 
 補足：本まとめは `docs/diff_log/` の変更履歴から再編集した要点です。詳細の背景や議論は各 diff_* ドキュメントを参照してください。
 
+---
+
+**運用チェックリスト（実務用）**
+- 設定: `BootstrapServers`/`SchemaRegistry.Url`/`KsqlDbUrl`/`DlqTopicName` を確認（Appsettings）。
+- DDL: `CREATE`/`CREATE IF NOT EXISTS` の方針で適用、`OR REPLACE` は使用しない（KSQL-API, Ddl-Topic-Policy）。
+- 内部トピック: repartition/changelog の生成と RF を確認（Sequence-and-Observation, Tumbling）。
+- Ready: rows_last/ライブで最小出力の確認、永続クエリ RUNNING、初期処理を数件実行（Sequence-and-Observation）。
+- Lag: group lag のしきい値とアラート、内部トピックも含め監視（Sequence-and-Observation）。
+- DLQ: 失敗時は DLQ をスキャン、再処理は“元トピック”から（Produce-Consume-and-DLQ）。
+- ストレージ: RocksDB のパス/PVC・容量・IOPS の確認（Tumbling）。
+
+例コマンド（lag 確認）
+```bash
+kafka-consumer-groups.sh \
+  --bootstrap-server <broker1:9092,broker2:9092> \
+  --group <your-group-id> --describe
+```
+
+---
+
+**関連ページ**
+- [Appsettings](Appsettings)
+- [KSQL-API](KSQL-API)
+- [Ddl-Topic-Policy](Ddl-Topic-Policy)
+- [Sequence-and-Observation](Sequence-and-Observation)
+- [Tumbling](Tumbling)
+- [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
