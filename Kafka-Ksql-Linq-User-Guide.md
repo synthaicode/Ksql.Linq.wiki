@@ -13,7 +13,7 @@
 5) 失敗は DLQ を起点に調査（本体は DLQ ではなく“元トピック”で再取得）
 6) Tumbling/ライブ系はトピック構成・保持期間・RocksDB の状態量に注意
 
-関連ページ: [Overview](Overview.md), [Messaging-Model](Messaging-Model.md), [Tumbling（時間足）](Tumbling.md), [KSQL の API 対応](KSQL-API.md)
+関連ページ: [Overview](Overview), [Messaging-Model](Messaging-Model), [Tumbling（時間足）](Tumbling), [KSQL の API 対応](KSQL-API)
 
 ---
 

@@ -116,7 +116,7 @@ flowchart TB
   class RDB,INT1,INT2 store
 ```
 
-関連: 伝播シーケンスと観測イベントの要点は `Sequence-and-Observation.md` を参照。
+関連: 伝播シーケンスと観測イベントの要点は [Sequence-and-Observation](Sequence-and-Observation) を参照。
 
 **appsettings.json（Tumbling の設定パターン）**
 - 命名規則（推奨）

@@ -73,4 +73,4 @@
   }
 }
 ```
-- Tumbling 等での内部ステート（RocksDB）自体はランタイム依存ですが、コンテナでは永続ボリュームへマウントし、`Tumbling.md` の Dockerfile セクションを参考にディレクトリを指定してください。
+- Tumbling 等での内部ステート（RocksDB）自体はランタイム依存ですが、コンテナでは永続ボリュームへマウントし、[Tumbling](Tumbling) の Dockerfile セクションを参考にディレクトリを指定してください。

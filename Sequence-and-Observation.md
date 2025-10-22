@@ -82,5 +82,5 @@ sequenceDiagram
 - マネージド環境ではクラウド/Exporter のメトリクスを活用（group lag, records-lag-max など）。
 
 **参考リンク**
-- 観測イベントの詳説: `Observation-Events.md`
-- 時間足/Tumbling の全体像: `Tumbling.md`
+- 観測イベントの詳説: [Observation-Events](Observation-Events)
+- 時間足/Tumbling の全体像: [Tumbling](Tumbling)

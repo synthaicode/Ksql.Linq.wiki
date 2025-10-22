@@ -73,3 +73,5 @@ flowchart TB
     ST --- RDB
     ST -. State store .- E
 ```
+
+関連: シーケンス/観測の要点は [Sequence-and-Observation](Sequence-and-Observation)
