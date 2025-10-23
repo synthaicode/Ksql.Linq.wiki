@@ -68,13 +68,13 @@ modelBuilder.Entity<Bar>().ToQuery(q => q.From<Tick>()
 flowchart TB
   subgraph Src["Sources"]
     T[Tick STREAM]
-    MS[(MarketSchedule TABLE)]
+    MS[MarketSchedule TABLE]
   end
 
   subgraph Q["Tumbling Query (ksqlDB)"]
-    TF[TimeFrame join\n(r.Timestamp within schedule\n+ dayKey=MarketDate)]
-    WIN[TUMBLING windows\n(1m, 5m, ...\ncontinuation=true)]
-    AGG[GroupBy/Select\nOpen/High/Low/Close]
+    TF[TimeFrame join<br/>within schedule<br/>dayKey=MarketDate]
+    WIN[TUMBLING windows<br/>(1m, 5m, ...)<br/>continuation=true]
+    AGG[GroupBy / Select<br/>Open / High / Low / Close]
   end
 
   T --> TF
@@ -102,8 +102,8 @@ flowchart TB
   BAS --> BASE
 
   subgraph App["Application / Runtime"]
-    TB[TimeBucket.ReadAsync\n(pull confirmed rows)]
-    CONS[ForEachAsync\n(live subscribe)]
+    TB[TimeBucket.ReadAsync<br/>(pull confirmed rows)]
+    CONS[ForEachAsync<br/>(live subscribe)]
     RDB[(RocksDB state store)]
   end
 
