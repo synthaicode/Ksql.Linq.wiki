@@ -2,6 +2,10 @@
 
 - デフォルトは Stream（逐次イベント）。`[KsqlTable]` を付与したエンティティは Table（最新行の写像・集約のキー空間）として扱います。
 
+**はじめに（位置づけ）**
+- Stream はイベント列、Table は最新状態（changelog を元にローカル RocksDB にマテリアライズ）です。
+- 本ページは「使い分けとビュー定義」にフォーカス。全体像は [Overview](Overview) を参照。
+
 **基本**
 - Stream: `CREATE STREAM ...` を生成。時間順のイベント処理や派生ストリーム構築に最適。
 - Table: `CREATE TABLE ...` を生成。集約結果や最終値の参照、Join の相手として利用。
@@ -24,3 +28,7 @@
 - ビュー定義（ToQuery）: `C:\dev\Ksql.Linq\examples\view-toquery\Program.cs`（補足: `DEPRECATED.md`）
 - ウィンドウ/集約の要点: `C:\dev\Ksql.Linq\examples\windowing\README.md`
 - ライブ 1分バー購読: `C:\dev\Ksql.Linq\examples\bar-1m-live-consumer\Program.cs`
+
+**関連**
+- Table の保存先指定（RocksDB）: [Appsettings](Appsettings)
+- 時間足/Tumbling の設計: [Tumbling](Tumbling)

@@ -1,36 +1,31 @@
-1行サマリ: Schema Registry 登録は Chr.Avro.Confluent に統一し、型名ベースで安定・寛容に運用する。
+**概要**
 
-目的
-- POCOベースのシリアライズ/デシリアライズを安定化し、再デプロイやスキーマ差分に強くする。
+ - Schema Registry 登録は Confluent 公式 SerDes と Avro 標準型で運用します。
+- 用途に応じて `ISpecificRecord`（SpecificRecord）と `GenericRecord` を使い分けます。
 
-基本方針
-- シリアライザ/デシリアライザは Chr.Avro.Confluent の Async を使用（ISpecificRecord 依存を排除）。
-- Subject は型のフルネームを採用（DDL生成は `KEY_AVRO_SCHEMA_FULL_NAME`/`VALUE_AVRO_SCHEMA_FULL_NAME` を使用）。
-- decimal は Avro の `decimal logicalType` として取り扱い、`AvroDecimal` 経由で往復可能にする。
-- 欠落フィールドは例外化せず無視（既定値を維持）。将来の厳格モードはオプトインで検討。
-- 一時的な接続/準備遅延は指数バックオフで再試行。
+**方針**
+- シリアライザ/デシリアライザ: `Confluent.SchemaRegistry.Serdes`
+  - 安定スキーマ（コード生成型）: `ISpecificRecord` を使用（SpecificAvroSerializer/Deserializer）。
+  - 動的スキーマ/一時検証: `GenericRecord` を使用（GenericAvroSerializer/Deserializer）。
+- Subject 命名/フルネーム:
+  - DDL 側の `KEY_AVRO_SCHEMA_FULL_NAME` / `VALUE_AVRO_SCHEMA_FULL_NAME`（または RecordNameStrategy）と整合。
+- Decimal の扱い:
+  - Avro の `logicalType: "decimal"` を使用。precision/scale は POCO/Specific 型と一致させる。
 
-設定要点（抜粋）
-- `KsqlDsl:SchemaRegistry:Url` を必須設定。
-- プロデューサ/コンシューマは AsyncSchemaRegistrySerializer/Deserializer を採用。
+**設定**
+- `KsqlDsl:SchemaRegistry:Url` は必須。
+- Producer/Consumer は対象型に応じて Specific/Generic の SerDes を選択。
+- 互換性ポリシー（FORWARD/STRICT 等）は Schema Registry 側設定に従い、共有 POCO/Specific 型のバージョニングで管理。
 
-よくある論点と回答
-- スキーマID固定は必要？
-  - いいえ。型フルネームベースの subject 運用と互換構造で十分。DDL も FULL_NAME を参照。
-- 既存スキーマとPOCOに差異がある場合？
-  - 欠落は無視、既定値を維持。致命的な不整合は移行ガイドに従って POCO を寄せる。
-- decimal の誤差？
-  - `logicalType: decimal` を使用。変換ユーティリティで往復をテスト済み。
+**運用ノート**
+- スキーマ ID を直接固定しない。Record 名/名前空間で解決し、互換性を満たす変更のみを許容。
+- POCO/Specific とスキーマが乖離した場合は起動/送信時に検知。共有 POCO プロジェクトで修正し後方互換を維持。
+- フィールド欠落はポリシー通り既定値/Optional で扱い、非互換変更はリリース計画に沿って移行。
 
-根拠（差分）
-- `docs/diff_log/diff_confluent_serializer_unify_20250720.md`
-- `docs/diff_log/diff_avro_decimal_fix_20250809.md`
-- `docs/diff_log/diff_avro_schema_fullname_20250901.md`
-- `docs/diff_log/diff_avro_missing_field_policy_20251019.md`
+**参考**
+- diff: `diff_avro_decimal_fix_20250809.md`, `diff_avro_schema_fullname_20250901.md`, `diff_avro_missing_field_policy_20251019.md`
 
-成功チェック
-- SR URL を設定して起動できる。
-- 既存トピックへ読み書きして例外が出ない。
-- decimal の往復テストが緑。
-- 欠落フィールドを含む Avro から復元して既定値が保たれる。
-
+**チェックリスト**
+- SR URL 設定済みで起動可能。
+- 対象トピックに対し読み書きが成功。
+- decimal/Optional の単体・統合テストが通る。

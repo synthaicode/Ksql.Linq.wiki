@@ -1,4 +1,4 @@
-**appsettings.json との関係**
+**appsettings.json とその位置づけ
 
 - 最低限必要な接続設定は Kafka/Schema Registry/ksqlDB の 3 点です。DLQ やリトライ等の運用設定も合わせて管理します。
 
@@ -55,8 +55,14 @@
 - 環境別設定例: `C:\dev\Ksql.Linq\examples\configuration\appsettings.Development.json`, `appsettings.Production.json`
 - 拡張マッピング設定: `C:\dev\Ksql.Linq\examples\configuration-mapping\appsettings.json`
 
-**ステートストア（RocksDB）の保存先**
-- テーブルキャッシュ等の RocksDB ルートは `KsqlDsl:Entities[].BaseDirectory` で指定できます。
+**Table/TimeBucket のステートストア（RocksDB）の保存先**
+- なぜ必要か（前提）
+  - ksqlDB の TABLE は更新ログ（changelog）を Kafka に持ち、アプリ側では低レイテンシに読むためローカル RocksDB にマテリアライズ（キャッシュ）します。
+  - これにより `ToListAsync()` やキー参照がネットワーク往復なしに高速化されます（整合は changelog 経由で保たれます）。
+  - 起動時は changelog から復元、稼働中は追随更新されます（少しの遅延を伴う整合）。
+  - 背景と挙動は [Streams-and-Tables](Streams-and-Tables) / [Tumbling](Tumbling) を参照。
+- どのときに設定するか: 「アプリから Table を読み出す（ToListAsync/TimeBucket.ReadAsync など）」運用で、実体をローカルに保持したい場合にパスを指定します。
+- 指定方法: `KsqlDsl:Entities[].BaseDirectory` で RocksDB のルートディレクトリを設定できます。
 - 例:
 ```json
 {
@@ -73,4 +79,15 @@
   }
 }
 ```
-- Tumbling 等での内部ステート（RocksDB）自体はランタイム依存ですが、コンテナでは永続ボリュームへマウントし、[Tumbling](Tumbling) の Dockerfile セクションを参考にディレクトリを指定してください。
+- 注意: Tumbling の内部ステート（Kafka Streams 側の RocksDB）はアプリの実行ランタイム依存です。コンテナでは永続ボリュームへマウントし、[Tumbling](Tumbling) の Dockerfile セクションを参考にディレクトリを指定してください。
+
+
+---
+
+**はじめに（アーキテクチャと設定の関係）**
+- DSL → ksqlDB（DDL/CSAS/CTAS）→ Kafka トピック入出力 → Table/TimeBucket のローカル RocksDB → 障害時は DLQ を観測。
+- 設定の対応: Common/SR/KsqlDbUrl（接続） / Topics.*（構成・保持） / Producer|Consumer（送受信） / Entities.BaseDirectory（Table キャッシュ） / Dlq*（障害対応）。
+- 詳細図と流れ: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)。
+
+---
+

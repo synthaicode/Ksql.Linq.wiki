@@ -1,5 +1,12 @@
 Ksql.Linq Wiki へようこそ
 
+**このOSSの特徴**
+- Avro 形式と Schema Registry による型安全なスキーマ運用
+- LINQ ベースの DSL で変換処理・ビュー（CSAS/CTAS）を宣言的に記述
+- POCO ベースでの送受信（AddAsync/ForEachAsync）の統一 API
+- CTAS/CSAS による永続ビュー定義（ToQuery）と Push/Pull の併用
+- Tumbling（時間足）サポートと ライブ/ベース/1s 行の運用規約
+
 - 概要: この OSS が Kafka/Schema Registry/ksqlDB をどう使うか → `Overview`
 - メッセージングとPOCO: Key/Value と POCO の関係 → `Messaging-Model`
 - 送信と受信・DLQ: 送受信の基本と DLQ → `Produce-Consume-and-DLQ`
@@ -15,6 +22,7 @@ Ksql.Linq Wiki へようこそ
 - [Messaging-Model](Messaging-Model)
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - [POCO-Attributes](POCO-Attributes)
+- [Mapping-General](Mapping-General)
 - [Streams-and-Tables](Streams-and-Tables)
 - [Consumption-Rules](Consumption-Rules)
 - [Appsettings](Appsettings)

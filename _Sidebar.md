@@ -6,6 +6,7 @@
 **Core Concepts**
 - [Messaging-Model](Messaging-Model)
 - [POCO-Attributes](POCO-Attributes)
+- [Mapping-General](Mapping-General)
 - [Streams-and-Tables](Streams-and-Tables)
 - [Tumbling](Tumbling)
 - [KSQL-API](KSQL-API)
