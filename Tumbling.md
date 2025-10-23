@@ -67,14 +67,14 @@ modelBuilder.Entity<Bar>().ToQuery(q => q.From<Tick>()
 ```mermaid
 flowchart TB
   subgraph Src["Sources"]
-    T[Tick STREAM]
-    MS[MarketSchedule TABLE]
+    T["Tick STREAM"]
+    MS["MarketSchedule TABLE"]
   end
 
   subgraph Q["Tumbling Query (ksqlDB)"]
-    TF[TimeFrame join<br/>within schedule<br/>dayKey=MarketDate]
-    WIN[TUMBLING windows<br/>(1m, 5m, ...)<br/>continuation=true]
-    AGG[GroupBy / Select<br/>Open / High / Low / Close]
+    TF["TimeFrame join within schedule dayKey=MarketDate"]
+    WIN["TUMBLING windows 1m/5m continuation=true"]
+    AGG["GroupBy / Select Open / High / Low / Close"]
   end
 
   T --> TF
@@ -82,29 +82,29 @@ flowchart TB
   TF --> WIN --> AGG
 
   subgraph KSQL["ksqlDB persistent queries"]
-    LVT[[<base>_<tf>_LIVE TABLE]]
-    BAS[[<base>_<tf> TABLE]]
-    INT1[(repartition topic)]
-    INT2[(changelog topic)]
+    LVT[["BASE_TF_LIVE TABLE"]]
+    BAS[["BASE_TF TABLE"]]
+    INT1["repartition topic"]
+    INT2["changelog topic"]
   end
 
   AGG -->|CSAS/CTAS| LVT
-  LVT -. materialize .-> BAS
+  LVT -. "materialize" .-> BAS
   LVT --- INT1
   LVT --- INT2
 
-  subgraph Kafka[(Kafka topics)]
-    LIVE[<base>_<tf>_live]
-    BASE[<base>_<tf>]
+  subgraph Kafka["Kafka topics"]
+    LIVE["base_tf_live"]
+    BASE["base_tf"]
   end
 
   LVT --> LIVE
   BAS --> BASE
 
   subgraph App["Application / Runtime"]
-    TB[TimeBucket.ReadAsync<br/>(pull confirmed rows)]
-    CONS[ForEachAsync<br/>(live subscribe)]
-    RDB[(RocksDB state store)]
+    TB["TimeBucket.ReadAsync (pull confirmed rows)"]
+    CONS["ForEachAsync (live subscribe)"]
+    RDB[("RocksDB state store")]
   end
 
   LIVE --> CONS
