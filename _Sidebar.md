@@ -29,3 +29,4 @@
 - [Observation-Events](Observation-Events)
 - [Ksql-First-Operations](Ksql-First-Operations)
 - [Ksql-First-Operations-Update](Ksql-First-Operations-Update)
+- [Function-Support](Function-Support)

@@ -42,3 +42,4 @@ Ksql.Linq Wiki へようこそ
 - [Schema-Registry-Policy](Schema-Registry-Policy)
 - [Observation-Events](Observation-Events)
 - [Ksql-First-Operations](Ksql-First-Operations)
+- [Function-Support](Function-Support)
