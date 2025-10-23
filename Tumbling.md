@@ -116,6 +116,26 @@ flowchart TB
   class RDB,INT1,INT2 store
 ```
 
+レンダリングできない場合の対処
+- GitHub Wiki/ブラウザで表示する: Mermaid が有効な環境では図が表示されます。IDE で「Unable to render rich display」となる場合はブラウザで本ページを開いてください。
+- VS Code などローカルプレビュー: 「Markdown Preview Mermaid Support」拡張を導入して有効化します。
+- DocFX/MkDocs 等の静的サイト: Mermaid プラグイン（mermaid.min.js など）を組み込みます。
+
+テキスト（ASCII）版の概念図
+```
+[Tick STREAM] ---> [TimeFrame join] ---> [TUMBLING windows] ---> [GroupBy/Select]
+      |                  ^ dayKey                              |
+      v                  | (MarketSchedule TABLE)              v
+  (Kafka)           [MarketSchedule]                  [<base>_<tf>_LIVE TABLE]
+                                                       |   
+                                .-repartition/changelog|topics-.
+                                v                       v       
+                           (internal topics)        [<base>_<tf> TABLE]
+
+  LIVE topic  --> (ForEachAsync) ----> [App Runtime + RocksDB]
+  BASE topic  --> (TimeBucket.Read) -> [App Runtime + RocksDB]
+```
+
 関連: 伝播シーケンスと観測イベントの要点は [Sequence-and-Observation](Sequence-and-Observation) を参照。
 
 **appsettings.json（Tumbling の設定パターン）**
