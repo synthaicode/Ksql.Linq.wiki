@@ -53,6 +53,7 @@ public class BasicMessage
 - 実務ヒント: 共有 POCO のバージョニング（SemVer 目安）と互換性ルール（後方互換を原則）をチーム規約として明文化。
 
 **サンプル参照（ローカルパス）**
-- 属性指定の実例: `C:\dev\Ksql.Linq\examples\schema-attributes\Program.cs`
-- ヘッダ/メタの扱い: `C:\dev\Ksql.Linq\examples\headers-meta\Program.cs`
-- 最小の送受信（POCO 利用）: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
+- 属性指定の実例: `/examples\schema-attributes\Program.cs`
+- ヘッダ/メタの扱い: `/examples\headers-meta\Program.cs`
+- 最小の送受信（POCO 利用）: `/examples\basic-produce-consume\Program.cs`
+

@@ -31,11 +31,12 @@
 - DDL/トピック方針: `docs/wiki/ddl-topic-policy.md`
 
 **サンプル参照（ローカルパス）**
-- フィルタ例（LINQ）: `C:\dev\Ksql.Linq\examples\query-filter\Program.cs`
-- ビュー定義（ToQuery）: `C:\dev\Ksql.Linq\examples\view-toquery\Program.cs`（補足: `DEPRECATED.md`）
-- ウィンドウ/集約の要点: `C:\dev\Ksql.Linq\examples\windowing\README.md`
-- ライブ 1分バー購読: `C:\dev\Ksql.Linq\examples\bar-1m-live-consumer\Program.cs`
+- フィルタ例（LINQ）: `/examples\query-filter\Program.cs`
+- ビュー定義（ToQuery）: `/examples\view-toquery\Program.cs`（補足: `DEPRECATED.md`）
+- ウィンドウ/集約の要点: `/examples\windowing\README.md`
+- ライブ 1分バー購読: `/examples\bar-1m-live-consumer\Program.cs`
 
 **関連**
 - Table の保存先指定（RocksDB）: [Appsettings](Appsettings)
 - 時間足/Tumbling の設計: [Tumbling](Tumbling)
+

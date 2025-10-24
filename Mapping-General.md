@@ -80,6 +80,7 @@ public class BasicMessage
 - RocksDB（内部ステート）のサイズ/復元はパーティション数・保持期間に依存（[Tumbling](Tumbling)）。
 
 ## サンプル / 関連
-- サンプル: `C:\dev\Ksql.Linq\examples\schema-attributes\Program.cs`, `...\basic-produce-consume\Program.cs`
+- サンプル: `/examples\schema-attributes\Program.cs`, `...\basic-produce-consume\Program.cs`
 - 関連: [POCO-Attributes](POCO-Attributes), [Messaging-Model](Messaging-Model), [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling), [KSQL-API](KSQL-API), [Appsettings](Appsettings)
+
 

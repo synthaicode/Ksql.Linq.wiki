@@ -57,10 +57,10 @@ sequenceDiagram
   - ライブ/ベース分離時は `_live` 側の lag を優先監視し、確定値（ベース）の背圧も定期確認
 
 **サンプル参照（ローカルパス）**
-- Hello World（最小の起動・待機・受信）: `C:\dev\Ksql.Linq\examples\hello-world\Program.cs`
-- Basic Produce/Consume: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
-- 1分ライブ購読: `C:\dev\Ksql.Linq\examples\bar-1m-live-consumer\Program.cs`
-- whenempty + schedule（継続補完/枠組み）: `C:\dev\Ksql.Linq\examples\whenempty-schedule\Program.cs`
+- Hello World（最小の起動・待機・受信）: `/examples\hello-world\Program.cs`
+- Basic Produce/Consume: `/examples\basic-produce-consume\Program.cs`
+- 1分ライブ購読: `/examples\bar-1m-live-consumer\Program.cs`
+- whenempty + schedule（継続補完/枠組み）: `/examples\whenempty-schedule\Program.cs`
 
 **補足: continuation=true の見え方**
 - 入力が空の区間でも「前回終値で埋められた足」が出力されます（空足の補完）。
@@ -84,3 +84,4 @@ sequenceDiagram
 **参考リンク**
 - 観測イベントの詳説: [Observation-Events](Observation-Events)
 - 時間足/Tumbling の全体像: [Tumbling](Tumbling)
+

@@ -26,12 +26,12 @@
 - 効用: スキーマの一元管理、Schema Registry の互換性維持、ksqlDB DDL の揺れ防止、運用時の影響範囲縮小。
 
 **サンプル参照（ローカルパス）**
-- エンドツーエンド最小: `C:\dev\Ksql.Linq\examples\hello-world\Program.cs`
-- 最小の送受信: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
-- エラー処理と DLQ: `C:\dev\Ksql.Linq\examples\error-handling-dlq\Program.cs`
-- 手動コミット: `C:\dev\Ksql.Linq\examples\manual-commit\Program.cs`
-- タイムバケット/ライブ: `C:\dev\Ksql.Linq\examples\bar-1m-live-consumer\Program.cs`
-- 設定の雛形: `C:\dev\Ksql.Linq\examples\configuration\appsettings.json`
+- エンドツーエンド最小: `/examples\hello-world\Program.cs`
+- 最小の送受信: `/examples\basic-produce-consume\Program.cs`
+- エラー処理と DLQ: `/examples\error-handling-dlq\Program.cs`
+- 手動コミット: `/examples\manual-commit\Program.cs`
+- タイムバケット/ライブ: `/examples\bar-1m-live-consumer\Program.cs`
+- 設定の雛形: `/examples\configuration\appsettings.json`
 
 **アーキテクチャ図（README 由来）**
 ```mermaid
@@ -75,3 +75,4 @@ flowchart TB
 ```
 
 関連: シーケンス/観測の要点は [Sequence-and-Observation](Sequence-and-Observation)
+

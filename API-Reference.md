@@ -293,12 +293,12 @@ var rows1m = await TimeBucket.ReadAsync<Bar>(ctx, Period.Minutes(1), new[] { bro
 ---
 
 ## Examples (local paths)
-- Hello World: `C:\dev\Ksql.Linq\examples\hello-world\Program.cs`
-- Basic Produce/Consume: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
-- Manual Commit: `C:\dev\Ksql.Linq\examples\manual-commit\Program.cs`
-- Headers/Meta: `C:\dev\Ksql.Linq\examples\headers-meta\Program.cs`
-- Error handling with DLQ: `C:\dev\Ksql.Linq\examples\error-handling-dlq\Program.cs`
-- Tumbling/Windowing: `C:\dev\Ksql.Linq\examples\windowing\README.md`
+- Hello World: `/examples/hello-world/Program.cs`
+- Basic Produce/Consume: `/examples/basic-produce-consume/Program.cs`
+- Manual Commit: `/examples/manual-commit/Program.cs`
+- Headers/Meta: `/examples/headers-meta/Program.cs`
+- Error handling with DLQ: `/examples/error-handling-dlq/Program.cs`
+- Tumbling/Windowing: `/examples/windowing/README.md`
 
 ## Related pages
 - [Appsettings](Appsettings)

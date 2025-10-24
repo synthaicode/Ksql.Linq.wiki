@@ -30,6 +30,7 @@ public class BasicMessage
 - 精度/制約: `docs/constraints_decimal.md`
 
 **サンプル参照（ローカルパス）**
-- 属性の実装例: `C:\dev\Ksql.Linq\examples\schema-attributes\Program.cs`
-- 最小の POCO 送受信: `C:\dev\Ksql.Linq\examples\basic-produce-consume\Program.cs`
-- Hello World（POCO 定義→送受信）: `C:\dev\Ksql.Linq\examples\hello-world\Program.cs`
+- 属性の実装例: `/examples\schema-attributes\Program.cs`
+- 最小の POCO 送受信: `/examples\basic-produce-consume\Program.cs`
+- Hello World（POCO 定義→送受信）: `/examples\hello-world\Program.cs`
+
