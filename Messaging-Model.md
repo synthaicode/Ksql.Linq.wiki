@@ -1,23 +1,31 @@
-**Kafka Messaging と POCO の関係**
+## Kafka Messaging と POCO の関係
 
 - Ksql.Linq は POCO から Kafka の Key/Value スキーマを自動導出し、シリアライズ/デシリアライズを管理します。
 
-**はじめに（位置づけ）**
+## 目次
+- はじめに（位置づけ）
+- 設計ポイント
+- 属性（抜粋）
+- コード例
+- 参照・関連
+
+### はじめに（位置づけ）
 - アプリは DSL/POCO を起点に、ksqlDB へ DDL を適用し、Kafka に入出力します。
 - 本ページは「送受信と POCO 設計」にフォーカスします。全体像は [Overview](Overview) と [Sequence-and-Observation](Sequence-and-Observation) を参照。
 
-**設計ポイント**
+### 設計ポイント
 - POCO は業務データを素直に表現（ビジネス寄りの純粋な DTO）。
 - Key の決定は DTO のプロパティ順序と属性で制御（複合キー順序の整合性を検証）。
 - 送信時は DTO → Key/Value に自動分割して Avro で送信。受信時は Key/Value → DTO を復元。
 
-**代表的な属性**（詳細は「POCO-Attributes」を参照）
+### 属性（抜粋）
+（詳細は「POCO-Attributes」を参照）
 - `[KsqlTopic]`: Kafka トピック名紐付け。
 - `[KsqlKey]`: 複合キーの順序を指定。
 - `[KsqlTimestamp]`: イベントタイムを明示（Avro/ksqlDB 互換）。
 - `[KsqlTable]`: テーブルとして扱う（デフォルトはストリーム）。
 
-**コード例（抜粋）**
+### コード例（抜粋）
 ```csharp
 using Ksql.Linq.Core.Attributes;
 
@@ -30,7 +38,7 @@ public class BasicMessage
 }
 ```
 
-**参考**
+### 参照・関連
 - POCO/Key/Value ポリシー: `docs/architecture_overview.md`
 - 入門とサンプル: `docs/kafka_ksql_linq_user_guide.md`
 

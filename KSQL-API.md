@@ -1,4 +1,14 @@
-**使用可能な KSQL の API（概要）**
+## 使用可能な KSQL の API（概要）
+
+## 目次
+- DDL（作成/安定運用/破棄）
+- クエリ（SELECT 系）
+- ウィンドウ集計
+- 関数と型（抜粋）
+- 制約/注意事項（代表）
+- Push と Pull
+- 対応サンプル
+- 関連
 
 - 本ページは、Kafka.Ksql.Linq の DSL から生成される KSQL（ksqlDB）の主要機能と対応状況をまとめたものです。詳細な関数/型は `docs/ksql-function-type-mapping.md` を参照してください。
 

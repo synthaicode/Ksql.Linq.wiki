@@ -1,29 +1,38 @@
-**受信時のルール**
+## 受信時のルール
 
 - `ForEachAsync` はハンドラ実行/コミット/エラー処理を一元化します。冪等性と再試行、オフセット制御を設計方針としてまとめます。
 
-**はじめに（位置づけ）**
+## 目次
+- はじめに（位置づけ）
+- 開始位置（AutoOffsetReset）
+- コミット戦略
+- エラー処理
+- 冪等性
+- ForEachAsync の既定値
+- 参照・サンプル
+
+### はじめに（位置づけ）
 - 本ページは「受信の運用ルール」をまとめています。全体像は [Overview](Overview) と [Sequence-and-Observation](Sequence-and-Observation)。
 
-**開始位置（AutoOffsetReset）**
+### 開始位置（AutoOffsetReset）
 - `Earliest`: 先頭から再処理（検証・再読込に有効）。
 - `Latest`: 新着のみを処理（通常運用に向く）。
 - 設定: `KsqlDsl:Topics.<topic>.Consumer.AutoOffsetReset` またはビルダー API。
 
-**コミット戦略**
+### コミット戦略
 - 既定は自動コミット（ハンドラが完了したレコードを進める）。
 - 手動コミットが必要なケースでは `autoCommit: false` を選択し、処理完了の境界で明示的に制御。
 
-**エラー処理**
+### エラー処理
 - `.OnError(...)` で `Skip`/`Retry`/`DLQ` を選ぶ。
 - `.WithRetry(...)` で回数/間隔、`.WithRetryWhen(...)` で条件付き再試行を設定。
 - DLQ を利用して原因特定と後段の再処理経路を確保（運用では監視対象）。
 
-**冪等性**
+### 冪等性
 - 再試行前提で処理を冪等に保つ（キー単位の一意更新、外部 I/O の重複防止）。
 - 長時間ハンドラはタイムアウトを設けるか、段階的にコミットする。
 
-**参考**
+### 参照・サンプル
 - ユーザーガイド: `docs/kafka_ksql_linq_user_guide.md`
 - 設定詳細: `docs/configuration_reference.md`
 
