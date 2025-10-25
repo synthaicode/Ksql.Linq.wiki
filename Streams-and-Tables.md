@@ -34,7 +34,8 @@ context.AccountBalance
 ```
 ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing をサポートし、定義は CSAS/CTAS として発行されます。
 
-## タイムバケット系（TimeBucket習慣）
+## 時間窓と命名（詳細は [Tumbling](Tumbling)）
+時間窓の集計や運用は Tumbling で詳説します。ここでは命名の要点のみを示します。
 - 1秒ストリーム: `<base>_1s_rows`
 - ライブストリーム: `<base>_1m_live`, `<base>_5m_live`
 - ベース識別子: `<base>`（派生元）
@@ -52,4 +53,3 @@ ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing を
 - ビュー定義（ToQuery）: `/examples/view-toquery/Program.cs`（補足：DEPRECATED.md）
 - ウィンドウ集約: `/examples/windowing/README.md`
 - ライブ層消費: `/examples/bar-1m-live-consumer/Program.cs`
-
