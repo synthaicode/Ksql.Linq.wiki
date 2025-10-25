@@ -1,15 +1,18 @@
-Appsettings の要点を簡潔にまとめます。まず「適用順（オーバーライド順）」を把握してください。
+# Appsettings
 
-## 適用順（オーバーライド順）
-- コードでの明示指定（Builder/Fluent API）
-- 環境変数（`DOTNET_`/`KsqlDsl__...` など）
+This page explains how Ksql.Linq reads configuration and which keys are commonly used.
+
+## Sources and precedence (override order)
+Ksql.Linq uses the standard .NET configuration stack. Later sources override earlier ones:
+- Code (builder / Fluent APIs)
+- Environment variables (`DOTNET_...` / `KsqlDsl__...` etc.)
 - `appsettings.{Environment}.json`
 - `appsettings.json`
-- 既定値（ライブラリのデフォルト）
+- Library defaults
 
-メモ: .NET 構成は AddJsonFile/AddEnvironmentVariables/AddCommandLine の追加順にマージされます。最後に追加したものが優先されます。`KsqlContextBuilder` に渡す前に、意図した順序で構成を作ってください。
+Note: The typical .NET pattern is AddJsonFile → AddEnvironmentVariables → AddCommandLine; the last wins. `KsqlContextBuilder` respects the resolved `IConfiguration` you pass in.
 
-## 最小構成（短い例）
+## Minimal configuration
 ```json
 {
   "KsqlDsl": {
@@ -22,15 +25,15 @@ Appsettings の要点を簡潔にまとめます。まず「適用順（オー�
 }
 ```
 
-## 主なキー（抜粋）
-- `KsqlDsl.Common.*`: Kafka Producer/Consumer の基本（`BootstrapServers` など）
-- `KsqlDsl.SchemaRegistry.Url`: Schema Registry の URL
-- `KsqlDsl.KsqlDbUrl`: ksqlDB REST の URL
-- `KsqlDsl.DlqTopicName`, `KsqlDsl.DeserializationErrorPolicy`: DLQ 関連
-- `KsqlDsl.Topics.<name>.Creation.*`: トピック作成（パーティション、レプリケーション、保持期間など）
-- `KsqlDsl.Topics.<name>.Consumer|Producer.*`: Consumer/Producer の上書き
+## Key sections
+- `KsqlDsl.Common.*`: base Kafka Producer/Consumer options (e.g., `BootstrapServers`)
+- `KsqlDsl.SchemaRegistry.Url`: Schema Registry URL
+- `KsqlDsl.KsqlDbUrl`: ksqlDB REST URL
+- `KsqlDsl.DlqTopicName`, `KsqlDsl.DeserializationErrorPolicy`: DLQ settings
+- `KsqlDsl.Topics.<name>.Creation.*`: topic creation (partitions/replication/retention, etc.)
+- `KsqlDsl.Topics.<name>.Consumer|Producer.*`: per-topic consumer/producer options
 
-## クラウド Kafka（SASL_SSL）の短い例
+## Secured Kafka (SASL_SSL) example
 ```json
 {
   "KsqlDsl": {
@@ -47,10 +50,9 @@ Appsettings の要点を簡潔にまとめます。まず「適用順（オー�
 }
 ```
 
-## Table/TimeBucket のステートストア（RocksDB）
-- 説明と設定の詳細は Tumbling 側に移動しました → [Tumbling-State-Store](Tumbling-State-Store)
+## Table/TimeBucket state store (RocksDB)
+For how local state is used and maintained, see: [Tumbling-State-Store](Tumbling-State-Store)
 
-## 参照
-- Kafka 接続オプションの詳細: [Appsettings-Kafka](Appsettings-Kafka)
-- 全設定の網羅リファレンス: [Configuration-Reference](Configuration-Reference)
-
+## See also
+- Kafka connection options: [Appsettings-Kafka](Appsettings-Kafka)
+- Full configuration reference: [Configuration-Reference](Configuration-Reference)
