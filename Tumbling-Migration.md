@@ -9,15 +9,14 @@
 
 TimeBucket から呼ぶ（粒度別に実施）
 ```csharp
-await TimeBucket.Set<Bar1m>(ctx, Period.Minutes(1)).EnsureRowsLastAsync();
+await ctx.EnsureRowsLastTableAsync<Bar>();
+// Note: Pass the base entity (e.g., Bar), not timeframe types.
 // 5m/1h など他の粒度があれば同様に
-await TimeBucket.Set<Bar5m>(ctx, Period.Minutes(5)).EnsureRowsLastAsync();
-await TimeBucket.Set<Bar1h>(ctx, Period.Hours(1)).EnsureRowsLastAsync();
 ```
 
 KsqlContext から直接呼ぶ場合
 ```csharp
-await ctx.EnsureRowsLastTableAsync<Bar1m>();
+await ctx.EnsureRowsLastTableAsync<Bar>();
 ```
 
 効果
@@ -64,9 +63,8 @@ await ctx.Set<RowsLast>().AddAsync(new RowsLast
 
 ## 推奨フロー（例: 1m のみ移行）
 1) 移行データを `TimeBucket.WriteAsync<Bar1m>` で投入
-2) `await TimeBucket.Set<Bar1m>(ctx, Period.Minutes(1)).EnsureRowsLastAsync();`
+2) `await ctx.EnsureRowsLastTableAsync<Bar>();`
 3) 必要なら `CTAS 再構築` または `1s rows へ最小挿入` で rows_last を最新化
 4) ライブ購読/バックフィルを開始
 
 関連: [Tumbling-Overview](Tumbling-Overview), [Tumbling-Schedule-Last](Tumbling-Schedule-Last), [Tumbling-Topics-Config](Tumbling-Topics-Config)
-
