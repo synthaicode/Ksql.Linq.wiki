@@ -43,7 +43,7 @@ ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing を
 ヒント: ライブ層（`_live`）は `_rows` 層の派生で、RocksDB マテリアライズ後の安定化済みデータとして扱います。
 
 ## 運用と参照
-- [Ksql-First-Operations](Ksql-First-Operations)
+- [Operations-Startup](Operations-Startup)
 - [Ddl-Topic-Policy](Ddl-Topic-Policy)
 - [Tumbling](Tumbling)
 - [Appsettings](Appsettings)

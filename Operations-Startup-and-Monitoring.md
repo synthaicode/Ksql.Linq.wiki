@@ -164,6 +164,6 @@ public sealed class ConsoleSink : IRuntimeEventSink
     - Context の検証ロジック上、SR クライアントのインスタンス自体は必要です（ダミー URL で可）。
 
 ## 関連
-- アプリ最初の運用手順: [Ksql-First-Operations](Ksql-First-Operations)
+- アプリ最初の運用手順: [Observation-Events](Observation-Events)
 - 観測/監視: [Observation-Events](Observation-Events)
 - 設定: [Appsettings](Appsettings), [Configuration-Reference](Configuration-Reference)

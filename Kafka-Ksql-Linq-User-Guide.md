@@ -39,8 +39,8 @@ public class HourlyCount
 
 public class MyAppContext : KsqlContext
 {
-  public EventSet<BasicMessage> BasicMessages { get; set; } = null!;
-  public EntitySet<HourlyCount> HourlyCounts { get; set; } = null!;
+  public EventSet<BasicMessage> BasicMessages { get; set; }
+  public EventSet<HourlyCount> HourlyCounts { get; set; }
 }
 ```
 

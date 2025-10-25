@@ -67,4 +67,4 @@ Console.WriteLine(ddl2);
 ## 関連
 - 観測/監視: [Observation-Events](Observation-Events)
 - 監視と調整（Lag）: [Lag-Monitoring-and-Tuning](Lag-Monitoring-and-Tuning)
-- 初期運用フロー: [Ksql-First-Operations](Ksql-First-Operations)
+- 初期運用フロー: [Observation-Events](Observation-Events)

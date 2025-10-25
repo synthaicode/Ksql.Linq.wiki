@@ -3,7 +3,7 @@
 - [Overview](Overview)
 - [Quick Start](Quick-Start)
 - [API-Workflow](API-Workflow)
-- [Kafka-Ksql-Linq User Guide](Kafka-Ksql-Linq-User-Guide)
+- [Ksql.Linq User Guide](Kafka-Ksql-Linq-User-Guide)
 
 **Core Concepts（基本概念）**
 - [Messaging-Model](Messaging-Model)
@@ -39,8 +39,7 @@
 - [Ddl-Topic-Policy](Ddl-Topic-Policy)
 - [Schema-Registry-Policy](Schema-Registry-Policy)
 - [Observation-Events](Observation-Events)
-- [Ksql-First-Operations](Ksql-First-Operations)
-- [Ksql-First-Operations-Update](Ksql-First-Operations-Update)
+ 
 - [Function-Support](Function-Support)
 
 
