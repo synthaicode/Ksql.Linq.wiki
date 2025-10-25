@@ -1,6 +1,6 @@
-## ⚙️ Kafka.Ksql.Linq appsettings.json Configuration Reference
+## Configuration Reference — appsettings.json (Kafka.Ksql.Linq)
 
-Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksqlDB, topics, and optional caches. This reference aligns with the current KsqlDslOptions and related configuration classes.
+Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksqlDB, per‑topic policies, and optional local caches. This reference reflects the `KsqlDslOptions` structure and related configuration classes.
 
 ---
 
@@ -24,7 +24,7 @@ Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksq
 
 ---
 
-### 1.1 Common (Kafka-wide settings)
+### 1.1 Common (Kafka‑wide settings)
 
 | Key | Description |
 |-----|-------------|
@@ -61,7 +61,7 @@ Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksq
 
 ---
 
-### 1.2 Topics (per-topic settings)
+### 1.2 Topics (per‑topic settings)
 
 Producer settings map to `Ksql.Linq.Configuration.Messaging.ProducerSection`, Consumer settings map to `ConsumerSection`, and structure settings map to `TopicCreationSection`.
 
@@ -109,8 +109,8 @@ Producer settings map to `Ksql.Linq.Configuration.Messaging.ProducerSection`, Co
 #### Dynamic topic configuration
 
 For windowed/tumbling pipelines that generate timeframe topics (e.g., `bar_1m_live`), `KsqlDsl:Topics` settings are resolved with these rules:
-- Priority: exact match → progressively shortened by underscores (e.g., `bar_1m_live` → `bar_1m` → `bar`)
-- `.pub`/`.int` inherit structure from the base name; you must define `Creation` on the base, not on `.pub`/`.int`
+- Priority: exact name first, then progressively shortened by underscores (e.g., `bar_1m_live` → `bar_1m` → `bar`)
+- Suffixes like `.pub`/`.int` inherit structure from the base name; define `Creation` on the base, not on `.pub`/`.int`
 
 Provide `Creation.NumPartitions`/`Creation.ReplicationFactor` and optional `Creation.Configs.retention.ms` at the base to cascade to related derivatives; specify a complete topic name to override only that derivative.
 
@@ -131,7 +131,7 @@ Provide `Creation.NumPartitions`/`Creation.ReplicationFactor` and optional `Crea
 }
 ```
 
-In the example, `bar_1m_live` inherits from `bar_1m` but is overridden by its complete-name entry.
+In the example, `bar_1m_live` inherits from `bar_1m` but is overridden by its complete‑name entry.
 
 ---
 
@@ -197,21 +197,21 @@ If unspecified, `DlqTopicName` defaults to `dead-letter-queue`.
 
 ### Mapping DSL to appsettings
 
-| Kafka setting item        | DSL specification                       | appsettings.json key                                   | Notes |
-|---------------------------|-----------------------------------------|--------------------------------------------------------|-------|
-| Bootstrap Servers         | —                                       | `KsqlDsl:Common:BootstrapServers`                      | Kafka cluster |
-| Schema Registry URL       | —                                       | `KsqlDsl:SchemaRegistry:Url`                           | Schema Registry |
-| ksqlDB URL                | —                                       | `KsqlDsl:KsqlDbUrl`                                    | ksqlDB REST endpoint |
-| Auto Offset Reset         | `.WithAutoOffsetReset(...)`             | `KsqlDsl:Topics.<topic>.Consumer.AutoOffsetReset`      | `Earliest` / `Latest` |
-| GroupId                   | `.WithGroupId(...)`                     | `KsqlDsl:Topics.<topic>.Consumer.GroupId`              | Consumer group ID |
-| Topic name                | `[KsqlTopic("orders")]`                | `KsqlDsl:Topics.<topic>` で構造設定を上書き            | Name is defined by attribute/Fluent |
-| Partition count           | `[KsqlTopic(..., PartitionCount=12)]`   | `KsqlDsl:Topics.<topic>.Creation.NumPartitions`        | DSL or config |
-| Replication factor        | —（config）                              | `KsqlDsl:Topics.<topic>.Creation.ReplicationFactor`    | Cluster-dependent |
-| DLQ configuration         | `.OnError(ErrorAction.DLQ)`             | `KsqlDsl:DlqTopicName`, `KsqlDsl:DlqOptions.*`         | Retention etc. |
+| Kafka setting item   | DSL specification                     | appsettings.json key                                | Notes |
+|----------------------|---------------------------------------|-----------------------------------------------------|-------|
+| Bootstrap servers    | —                                     | `KsqlDsl:Common:BootstrapServers`                   | Kafka cluster |
+| Schema Registry URL  | —                                     | `KsqlDsl:SchemaRegistry:Url`                        | Schema Registry |
+| ksqlDB URL           | —                                     | `KsqlDsl:KsqlDbUrl`                                 | ksqlDB REST endpoint |
+| AutoOffsetReset      | `.WithAutoOffsetReset(...)`           | `KsqlDsl:Topics.<topic>.Consumer.AutoOffsetReset`   | `Earliest` / `Latest` |
+| GroupId              | `.WithGroupId(...)`                   | `KsqlDsl:Topics.<topic>.Consumer.GroupId`           | Consumer group ID |
+| Topic name           | `[KsqlTopic("orders")]`              | `KsqlDsl:Topics.<topic>`                            | Name comes from attribute/Fluent APIs |
+| Partition count      | Fluent or attribute                    | `KsqlDsl:Topics.<topic>.Creation.NumPartitions`     | DSL or config |
+| Replication factor   | — (configure)                          | `KsqlDsl:Topics.<topic>.Creation.ReplicationFactor` | Cluster‑dependent |
+| DLQ configuration    | `.OnError(ErrorAction.DLQ)`           | `KsqlDsl:DlqTopicName`, `KsqlDsl:DlqOptions.*`      | Retention, partitions, etc. |
 
 ---
 
-### 2. Implementation example (MyKsqlContext & Order & OrderCount)
+### 2. Implementation example (MyKsqlContext, Order, OrderCount)
 
 ```csharp
 public class Order
