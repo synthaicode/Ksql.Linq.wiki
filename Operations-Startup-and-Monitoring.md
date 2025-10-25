@@ -94,6 +94,29 @@ public sealed class ConsoleSink : IRuntimeEventSink
   - Streamiz RUNNING の確認 → StateStore 参照開始
 - フィールド要約: `Name`, `Phase`, `Entity/Topic/Timeframe/Role`, `SqlPreview/QueryId`, `AppId/State`, `Success/Message/Exception`, `TimestampUtc`
 
+## 監視タイミング（起動シーケンス対応）
+- フェーズ0（モデル確立）
+  - 監視対象なし（任意でアプリ初期ログのみ）
+- フェーズ1（スキーマ登録）
+  - `schema.register {done|fail}`（key/value スキーマ登録の成否）
+- フェーズ2（シンプルエンティティ DDL）
+  - `ddl.simple.{retry|fail}`（CREATE STREAM/TABLE のリトライ・失敗）
+- フェーズ3（クエリ定義エンティティ DDL）
+  - `query.run {start|done|timeout}`（CTAS/CSAS の開始・完了・待機タイムアウト）
+  - 直後に `streamiz.state {running}` へ到達することを期待（未到達は `streamiz.wait {timeout}`/`streamiz.state {not_running|error}` を観測）
+- 伴走（rows_last の整備）
+  - `rows_last.ready {exists|done|fail}`（`*_1s_rows_last` の存在・作成・失敗）
+- RowMonitor 起動と割当て（Hub/行ストリーム）
+  - `hub.consumer.leader {elected|lost}`（行監視のリーダー／喪失）
+  - `consumer.assignment {assigned|revoked}`（パーティション割当ての変化）
+- 稼働後（読取・バックフィル）
+  - `timebucket.read {fallback|timeout}`（キャッシュ未反映時の Pull へのフォールバック・待機タイムアウト）
+  - エラー処理系: `dlq.enqueue {handler_error|enumerator_error}`
+
+例: 代表的な起動時系列（簡略）
+- schema.register → ddl.simple → query.run(start) → query.run(done) → streamiz.state(running)
+- rows_last.ready(exists|done) を確認後、ライブ購読・バックフィルへ移行
+
 ## DDL のみ確認（Schema Registry なし）
 目的: スキーマ登録を行わず、DDL（KSQL）だけを確認/検証したい場合の選択肢。
 
