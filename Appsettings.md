@@ -94,3 +94,21 @@
 
 
 
+
+
+## このページの目的
+- ppsettings*.json と適用順（オーバーライド順）、および Ksql.Linq が解釈する代表キーを一覧化します。
+- スキーマ/TimeBucket/Windowing の話題は別ページ（[Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling)）に委譲します。
+
+## 適用順（オーバーライド順）
+高い → 低いの順に適用されます。
+
+- 呼び出し時の API 指定
+  - 例: .WithGroupId(...), .WithAutoOffsetReset(...), .WithRetry(...), ForEachAsync(..., autoCommit: false)`n- appsettings.json（KsqlDsl セクション）
+  - 例: KsqlDsl:Topics.<name>.Consumer.GroupId, ...AutoOffsetReset, ...Producer.*, ...Creation.*, DlqTopicName, DeserializationErrorPolicy`n  - トピック名の解決は 完全名（<base>_<tf>_live）> 短縮（<base>_<tf>）> ベース（<base>）の優先順
+- POCO 属性 / 既定
+  - 例: [KsqlTopic], [KsqlKey], [KsqlTimestamp], [KsqlTable]`n- ランタイム既定値
+  - 例: AutoOffsetReset=Latest, utoCommit=true, PartitionCount=1, ReplicationFactor=1`n
+代表キー（例）
+- 接続: KsqlDsl:Common:BootstrapServers, KsqlDsl:SchemaRegistry:Url, KsqlDsl:KsqlDbUrl`n- DLQ: KsqlDsl:DlqTopicName（推奨値: dead_letter_queue）, KsqlDsl:DeserializationErrorPolicy`n- Consumer: KsqlDsl:Topics.<name>.Consumer.GroupId, ...AutoOffsetReset`n- Producer: KsqlDsl:Topics.<name>.Producer.*`n- トピック作成: KsqlDsl:Topics.<name>.Creation.{ NumPartitions, ReplicationFactor, Configs }`n- Table キャッシュ: KsqlDsl:Entities[].BaseDirectory`
+
