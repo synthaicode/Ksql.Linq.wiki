@@ -1,11 +1,11 @@
-**?? Guide�i�����j**
+**Guide（導入）**
 - [Home](Home)
 - [Overview](Overview)
 - [Quick Start](Quick-Start)
 - [API-Workflow](API-Workflow)
 - [Kafka-Ksql-Linq User Guide](Kafka-Ksql-Linq-User-Guide)
 
-**?? Core Concepts�i�T�O�E���f���j**
+**Core Concepts（基本概念）**
 - [Messaging-Model](Messaging-Model)
 - [POCO-Attributes](POCO-Attributes)
 - [Streams-and-Tables](Streams-and-Tables)
@@ -13,14 +13,13 @@
 - [KSQL-API](KSQL-API)
 - [Consumption-Rules](Consumption-Rules)
 
-**?? Operations�i�����E�^�p�j**
+**Operations（運用・手順）**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - [Appsettings](Appsettings)
 - [Examples](Examples)
 - [Ops-Cautions-Summary](Ops-Cautions-Summary)
- - [Tumbling](Tumbling)
 
-**?? Reference�i�Q�ƁE�t�^�j**
+**Reference（リファレンス）**
 - [Architecture-Overview](Architecture-Overview)
 - [API-Reference](API-Reference)
 - [Configuration-Reference](Configuration-Reference)
@@ -32,10 +31,4 @@
 - [Ksql-First-Operations](Ksql-First-Operations)
 - [Ksql-First-Operations-Update](Ksql-First-Operations-Update)
 - [Function-Support](Function-Support)
-
-**?? �݌v�Ӑ}**
-- Guide�F�V�K���[�U�[�̓����𐮂���
-- Core Concepts�F�݌v�E�J�����ɓǂޗ��_�u���b�N
-- Operations�F���ۂɃR�[�h�������E�������l����
-- Reference�F�d�l�Q�Ƃ�g���u���Ή�����
 
