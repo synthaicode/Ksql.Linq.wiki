@@ -20,6 +20,6 @@
 - [Tumbling-Topics-Config](Tumbling-Topics-Config) — トピック命名と保持
 - [Tumbling-State-Store](Tumbling-State-Store) — RocksDB の保存先
 - [Tumbling-Schedule-Last](Tumbling-Schedule-Last) — MarketSchedule と rows_last の詳細
+ - [Tumbling-Migration](Tumbling-Migration) — 移行（TimeBucket.WriteAsync/rows_last 整備）
 
 関連: [Streams-and-Tables](Streams-and-Tables), [Sequence-and-Observation](Sequence-and-Observation)
-
