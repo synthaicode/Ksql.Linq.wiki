@@ -19,6 +19,32 @@
 }
 ```
 
+### Windows の例（ローカル開発）
+- JSON で Windows パスを指定する場合はバックスラッシュをエスケープするか、スラッシュ表記でも可。
+
+appsettings.json（例）
+```json
+{
+  "KsqlDsl": {
+    "Common": {
+      "AdditionalProperties": {
+        "state.dir": "C:/data/ksql-state/${SERVICE_ID}"
+        // または "C\\\\data\\\\ksql-state\\\\${SERVICE_ID}"
+      }
+    }
+  }
+}
+```
+
+PowerShell で環境変数指定（プロセス一時）
+```powershell
+$env:KsqlDsl__Common__AdditionalProperties__state.dir = "C:\data\ksql-state\$env:SERVICE_ID"
+```
+
+よくある既定場所の例（ユーザー毎）
+- `%LOCALAPPDATA%\KsqlLinq\state\${SERVICE_ID}`
+- 例: `C:\Users\<User>\AppData\Local\KsqlLinq\state\dev-service`
+
 ## 推奨配置
 - 単一ホスト/コンテナ: 書き込み耐久性の高いローカルパス（例: `/var/lib/app/state/<service-id>`）
 - Kubernetes: Pod に永続ボリュームをマウントし、`state.dir` をその配下に設定
@@ -57,4 +83,3 @@ volumes:
 - パーティション数（`NumPartitions`）やレプリケーション（`ReplicationFactor`）は changelog/repartition トピックにも影響します。
 
 関連: [Tumbling](Tumbling), [Streams-and-Tables](Streams-and-Tables)
-

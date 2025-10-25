@@ -8,11 +8,37 @@
 移行直後に rows_last TABLE を create-if-missing で整備します。
 
 TimeBucket から呼ぶ（粒度別に実施）
+先に、足の履歴データは TimeBucket IF で投入します（例: 1分足）。
+```csharp
+await TimeBucket.WriteAsync<Bar1m>(ctx, Period.Minutes(1), new Bar1m {
+  Broker = broker,
+  Symbol = symbol,
+  Open = o,
+  High = h,
+  Low = l,
+  Close = c,
+  Volume = v,
+  TimestampUtc = ts
+});
+```
+
+次に、rows_last（<base>_1s_rows_last）を create-if-missing で確保します。
 ```csharp
 await ctx.EnsureRowsLastTableAsync<Bar>();
 // Note: Pass the base entity (e.g., Bar), not timeframe types.
 // 5m/1h など他の粒度があれば同様に
 ```
+
+### 注意（ベース型の指定と自動 CTAS）
+- EnsureRowsLastTableAsync<T> の T には基本形（ベース）クラスを指定してください（例: Bar）。Bar1m/Bar5m/Bar1h などの時間足型は指定しません。
+- rows_last は `<base>_1s_rows_last` が対象です。時間足に依存しません（1 回の確保で全足に効きます）。
+- `KsqlContext.SchemaRegistration` は `<base>_1s_rows` 検出/作成後に `*_1s_rows_last` の CTAS を create-if-missing で自動整備します。明示呼び出しは移行時や個別制御のために利用します。
+
+### 移行チェックリスト
+- [ ] 履歴（1m/5m/1h など）を TimeBucket.WriteAsync で投入した
+- [ ] `EnsureRowsLastTableAsync<Base>` を実行し rows_last の存在を確認した
+- [ ] 必要なら CTAS または 1s rows 初回投入で rows_last を最新化した
+- [ ] Continuation（連続化）を有効にしてライブ購読/バックフィルを開始した
 
 KsqlContext から直接呼ぶ場合
 ```csharp
