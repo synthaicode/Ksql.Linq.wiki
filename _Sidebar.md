@@ -23,7 +23,9 @@
 
 **Operations（運用・手順）**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
- - [Operations-Startup-and-Monitoring](Operations-Startup-and-Monitoring)
+ - [Operations-Startup-and-Monitoring (Index)](Operations-Startup-and-Monitoring-Index)
+ - [Operations-Startup](Operations-Startup)
+ - [Lag-Monitoring-and-Tuning](Lag-Monitoring-and-Tuning)
  - [Streamiz-Clear](Streamiz-Clear)
 - [Appsettings](Appsettings)
 - [Examples](Examples)
