@@ -13,7 +13,7 @@ Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksq
     "Topics": { /* per-topic settings */ },
     "SchemaRegistry": { /* schema registry settings */ },
     "Entities": [ /* optional entity cache settings */ ],
-    "DlqTopicName": "dead-letter-queue",
+    "DlqTopicName": "dead_letter_queue",
     "DlqOptions": { /* DLQ topic settings */ },
     "DeserializationErrorPolicy": "Skip|Retry|DLQ",
     "ReadFromFinalTopicByDefault": false,
@@ -170,7 +170,7 @@ In the example, `bar_1m_live` inherits from `bar_1m` but is overridden by its co
 ### 1.6 DLQ settings
 
 ```json
-"DlqTopicName": "dead-letter-queue",
+"DlqTopicName": "dead_letter_queue",
 "DlqOptions": {
   "RetentionMs": 5000,
   "NumPartitions": 1,
