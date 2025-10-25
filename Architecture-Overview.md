@@ -17,19 +17,19 @@ This document is an **internal design reference** for the Kafka.Ksql.Linq OSS. I
 
 ### 📊 Layer diagram
 ```mermaid
-graph TB
-    A[Application\nSet<T>() and OnModelCreating] --> B[Context Definition\nKsqlContext & KsqlModelBuilder\nMappingRegistry]
-    B --> C[Entity Metadata Management\nMappingRegistry]
-    C --> D[Query & Stream Composition\nLINQ→KSQL, KStream/KTable]
-    D --> E[Messaging\nSerialization, DLQ]
-    E --> F[Kafka Streams API]
-    F --> G[Kafka / Schema Registry / ksqlDB]
+flowchart TB
+    A["Application<br/>Set&lt;T&gt;() and OnModelCreating"] --> B["Context Definition<br/>KsqlContext & KsqlModelBuilder<br/>MappingRegistry"]
+    B --> C["Entity Metadata Management<br/>MappingRegistry"]
+    C --> D["Query & Stream Composition<br/>LINQ→KSQL, KStream/KTable"]
+    D --> E["Messaging<br/>Serialization, DLQ"]
+    E --> F["Kafka Streams API"]
+    F --> G["Kafka / Schema Registry / ksqlDB"]
 ```
 
 ### 🧱 Layer responsibilities
 | Layer | Primary responsibilities | Representative namespaces / classes |
 |-------|-------------------------|-------------------------------------|
-| Application layer | DSL usage (`KsqlContext` inheritance + `OnModelCreating` + `Set<T>()`) | `samples`, `src/Application` |
+| Application layer | DSL usage (`KsqlContext` inheritance + `OnModelCreating` + `Set&lt;T&gt;()`) | `samples`, `src/Application` |
 | Context definition layer | DSL parsing and model construction (`KsqlContext`, `KsqlModelBuilder`, `MappingRegistry`) | `src/Core` |
 | Entity metadata management layer | Analyze POCO attributes and manage Kafka/Schema Registry settings via `MappingRegistry` | `src/Mapping` |
 | Query & stream composition layer | Parse LINQ, generate KSQL, build KStream/KTable topologies, handle windows, joins, finals | `src/Query`, `src/EventSet` |
@@ -38,28 +38,19 @@ graph TB
 | Kafka / Schema Registry / ksqlDB platform layer | Cluster operations, schema management, KSQL runtime | Kafka, Schema Registry, ksqlDB |
 
 ### 🔄 Typical flow across layers
-The sequence below shows a representative path from `Set<T>()` registration to the Kafka platform.
+The sequence below shows a representative path from `Set&lt;T&gt;()` registration to the Kafka platform.
 
 ```mermaid
-sequenceDiagram
-    participant App as Application
-    participant Ctx as Context Definition
-    participant Meta as Entity Metadata Management
-    participant Query as Query & Stream Composition
-    participant Msg as Messaging
-    participant Streams as Kafka Streams API
-    participant Plat as Kafka / Schema Registry / ksqlDB
-
-    App->>Ctx: Set<T>(), OnModelCreating
-    Ctx->>Meta: Register in MappingRegistry
-    Meta->>Plat: Schema registration
-    App->>Query: LINQ query
-    Query->>Msg: Build KSQL & topology
-    Msg->>Streams: Serialize & emit
-    Streams->>Plat: Execute topology / send queries
+flowchart TB
+    A["Application<br/>Set&lt;T&gt;() and OnModelCreating"] --> B["Context Definition<br/>KsqlContext & KsqlModelBuilder<br/>MappingRegistry"]
+    B --> C["Entity Metadata Management<br/>MappingRegistry"]
+    C --> D["Query & Stream Composition<br/>LINQ→KSQL, KStream/KTable"]
+    D --> E["Messaging<br/>Serialization, DLQ"]
+    E --> F["Kafka Streams API"]
+    F --> G["Kafka / Schema Registry / ksqlDB"]
 ```
 
-Layer-specific structure and key classes are documented under `docs/namespaces/`.
+Layer-specific structure and key classes are documented under Reference pages.
 
 ---
 
@@ -75,7 +66,7 @@ This overview supports structural understanding and acts as the starting index w
 
 ## POCO design, primary keys, and serialization policy
 
-This section summarizes how the OSS handles POCO design, key management, and serialization/deserialization. It is based on [reports/20250708.txt](../reports/20250708.txt) and was organized by Hiromu with review from Kyōka and Kusunoki. `MappingRegistry` applies these rules automatically when you register entities through `Set<T>()`.
+This section summarizes how the OSS handles POCO design, key management, and serialization/deserialization. It is based on [reports/20250708.txt](../reports/20250708.txt) and was organized by Hiromu with review from Kyōka and Kusunoki. `MappingRegistry` applies these rules automatically when you register entities through `Set&lt;T&gt;()`.
 
 ### 1. POCO design principles
 - Business POCOs remain **pure business data structures**; do not attach key-related attributes.
@@ -103,8 +94,11 @@ Prepared by Hiromu / Reviewed by Kyōka & Kusunoki
 ### Related documents
 - [getting-started.md](./getting-started.md)
 - [Ops-Cautions-Summary](./Ops-Cautions-Summary)
-- [Story: From Set<T>() to Messaging](./architecture/entityset_to_messaging_story.md)
+- [Story: From Set&lt;T&gt;() to Messaging](./architecture/entityset_to_messaging_story.md)
 - [Key-Value Flow Architecture (POCO ↔ Kafka)](./architecture/key_value_flow.md)
 - [Query → KsqlContext → Mapping/Serialization Flow](./architecture/query_ksql_mapping_flow.md)
 - [Query to AddAsync Flow Sample](./architecture/query_to_addasync_sample.md)
+
+
+
 
