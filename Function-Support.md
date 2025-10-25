@@ -1,15 +1,5 @@
 ## 概要（関数サポート網羅と方針）
 
-## 目次
-- 凡例
-- String / Math / Date / Aggregate / 他
-- TimeBucket 読み取りの制約
-- Unsupported（確定）
-- 段階移行の手順
-- テスト参照
-- 関連
-- 目的: KSQL/LINQ 翻訳のサポート状況をカテゴリ別に可視化し、物理テストへの段階移行方針を共有します。
-
 ## 凡例
 - Syntax = EXPLAIN で KSQL が受理（`physicalTests/KsqlSyntax/KsqlSyntaxTests.cs`）
 - Physical = TimeBucket ベースの物理スモークに移行（段階実施）
