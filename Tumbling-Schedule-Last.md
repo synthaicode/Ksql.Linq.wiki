@@ -107,6 +107,27 @@ await ctx.Set<RowsLast>().AddAsync(new RowsLast
 
 補足: ベース（1m/5m/1h）の移行は `TimeBucket.WriteAsync` で行い、rows_last は「1s 系列の再供給 or 再構築」で整合させる、という役割分担にすると混乱が少ない。
 
+### 移行後の rows_last 更新 API（確保）
+- API で rows_last TABLE の存在を確保できます（CTAS の create-if-missing を実行）。
+
+TimeBucket から呼び出す例（推奨）
+```csharp
+// 1m ベース移行後に rows_last TABLE を確保（存在しなければ CTAS）
+await TimeBucket.Set<Bar1m>(ctx, Period.Minutes(1)).EnsureRowsLastAsync();
+```
+
+KsqlContext から直接呼び出す例
+```csharp
+await ctx.EnsureRowsLastTableAsync<Bar1m>();
+```
+
+注意:
+- いずれも TABLE の存在を確保する API です。内容（最新値）は 1s rows の供給により更新されます。必要に応じて上記「CTAS 再構築」または「1s rows への最小挿入」で rows_last を最新化してください。
+
+重要（移行データがある場合の指針）
+- TimeBucket.WriteAsync で 1m/5m/1h のベースに移行データを投入した後は、必ず上記の EnsureRowsLastAsync を呼び出してください。
+- これにより、`*_1s_rows_last` TABLE が create-if-missing で整備され、継続（Continuation）や起動時バックフィルのアンカーとして参照できる状態が保証されます。
+
 ## 対応例（Tick → 1分足の生成）
 前提
 - MarketSchedule: 2025-01-15 の 09:00:00–15:00:00（UTC）を営業、昼休み 11:30–12:30（UTC）
