@@ -1,5 +1,3 @@
-# API Reference
-
 This page guides you through sending, receiving, and defining views.
 
 ## Typical workflow

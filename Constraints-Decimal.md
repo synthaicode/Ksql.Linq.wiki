@@ -1,5 +1,3 @@
-# Decimal Usage Constraints (Ksql.Linq + ksqlDB/Streamiz)
-
 Purpose: Document requirements and caveats when using `decimal` for streaming aggregations (tumbling windows) so pipelines remain stable and reproducible.
 
 - Require explicit precision/scale
@@ -32,4 +30,3 @@ Purpose: Document requirements and caveats when using `decimal` for streaming ag
   - [ ] Topics/subjects are compatible with decimal schemas (or new topics used).
   - [ ] Schema Registry URL configured and reachable.
   - [ ] Window row selection uses range matching; OHLC asserted with decimal literals.
-
