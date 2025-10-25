@@ -1,66 +1,51 @@
-## 使用可能な KSQL の API（概要）
+## KSQL API — Overview
 
-## 目次
-- DDL（作成/安定運用/破棄）
-- クエリ（SELECT 系）
-- ウィンドウ集計
-- 関数と型（抜粋）
-- 制約/注意事項（代表）
-- Push と Pull
-- 対応サンプル
-- 関連
+Scope: This page summarizes commonly used ksqlDB (KSQL) features as they relate to the Ksql.Linq DSL. For exact syntax and the full list of functions/types, consult the official ksqlDB docs; see also this wiki’s [API-Reference](API-Reference).
 
-- 本ページは、Kafka.Ksql.Linq の DSL から生成される KSQL（ksqlDB）の主要機能と対応状況をまとめたものです。詳細な関数/型は `KSQL-API` を参照してください。
-
-**DDL（作成/安定運用/破棄）**
+### DDL (create/replace/drop)
 - `CREATE STREAM ...` / `CREATE TABLE ...`
-- `CREATE STREAM/TABLE AS SELECT ...`（CSAS/CTAS 相当）
-- 運用方針: 安定運用のため `CREATE IF NOT EXISTS` を基本とします（`OR REPLACE` は用いない）。
-- `DROP STREAM/TABLE`（スキーマ変更等が必要な場合は計画停止のうえ `DROP`→`CREATE` 手順）
+- `CREATE STREAM/TABLE AS SELECT ...` (CSAS/CTAS)
+- Idempotence: prefer `CREATE IF NOT EXISTS` when possible (note: `OR REPLACE` is not always applicable)
+- Dropping: `DROP STREAM/TABLE ...` (for schema changes, a drop+create flow is often clearer)
 
-**クエリ（SELECT 系）**
-- `SELECT ... FROM ...`（単一/複数ソース）
-- `WHERE`（述語フィルタ）
-- `JOIN`（等結合を中心に対応）
-- `GROUP BY`（集計）
-- `EMIT CHANGES`（Push クエリ／永続ビューの背後）
+### Queries (SELECT)
+- `SELECT ... FROM ...` (point-in-time or streaming)
+- `WHERE` filters, `JOIN` (inner/outer as supported), `GROUP BY` for aggregations
+- `EMIT CHANGES` enables push queries (streaming results)
 
-**ウィンドウ集計**
-- `TUMBLING (SIZE n MINUTES/SECONDS ...)`
-- `WINDOWSTART`（`g.WindowStart()` に対応）
-- 典型集計: `COUNT/SUM/AVG/MIN/MAX`、順序依存: `EarliestByOffset` / `LatestByOffset`
-- 注意: `HAVING` は Tumbling ランタイムでは未対応（設計ノート参照）。下流のフィルタを用いる方針。
+### Windowing
+- Tumbling windows: `TUMBLING (SIZE n MINUTES|SECONDS|...)`
+- Window bounds: `WINDOWSTART`, `WINDOWEND` (exposed via builders, e.g., `g.WindowStart()`)
+- Aggregations: `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `TOPK` (where supported)
+- Snapshot helpers: `EARLIEST_BY_OFFSET` / `LATEST_BY_OFFSET`
+- Note: `HAVING` with tumbling windows can be limited depending on the expression; often a filter can be pushed into `WHERE` or applied post-aggregation
 
-**関数と型（抜粋）**
-- 文字列: `UPPER/LOWER/SUBSTRING/LEN/TRIM/REPLACE/INSTR/CONCAT`
-- 数値/数学: `ABS/ROUND/FLOOR/CEIL/SQRT/POWER/SIGN/LOG/LOG10/EXP`
-- 日時: `DATEADD('minute',5, ts)` など（`DATEDIFF/FORMAT` は要再設計またはアプリ側）
-- 集計/集合: `COUNT/COUNT_DISTINCT/SUM/AVG/MIN/MAX/TOPK`
-- JSON: `JSON_EXTRACT_STRING/JSON_RECORDS/JSON_ARRAY_LENGTH/JSON_KEYS`
-- 条件/変換: `CASE/COALESCE/IFNULL/CAST`
-- 型対応（Avro/ksqlDB）: `INTEGER/BIGINT/BOOLEAN/DECIMAL/DOUBLE/VARCHAR/BYTES/TIMESTAMP/DATE/TIME` ほか
-- 参照: `KSQL-API`
+### Functions and types (high-level)
+- Strings: `UPPER`, `LOWER`, `SUBSTRING`, `LEN`, `TRIM`, `REPLACE`, `INSTR`, `CONCAT`
+- Numbers: `ABS`, `ROUND`, `FLOOR`, `CEIL`, `SQRT`, `POWER`, `SIGN`, `LOG`, `LOG10`, `EXP`
+- Date/time: e.g., `DATEADD('minute', 5, ts)` (check docs for availability and behavior)
+- Aggregations: `COUNT`, `COUNT_DISTINCT`, `SUM`, `AVG`, `MIN`, `MAX`, `TOPK`
+- JSON: `JSON_EXTRACT_STRING`, `JSON_RECORDS`, `JSON_ARRAY_LENGTH`, `JSON_KEYS`
+- Conditionals/casts: `CASE`, `COALESCE`, `IFNULL`, `CAST`
+- Types: `INTEGER`, `BIGINT`, `BOOLEAN`, `DECIMAL`, `DOUBLE`, `VARCHAR`, `BYTES`, `TIMESTAMP`, `DATE`, `TIME`
 
-**制約/注意事項（代表）**
-- DECIMAL の `precision/scale` はスキーマと一致させる（Schema Registry 互換性）
-- `DATEDIFF/FORMAT` は直接対応なし。アプリ側/事前処理で吸収
-- 混在集計（非集計列と集計列）は `GROUP BY` を正しく指定
-- 集計を `WHERE` に置かない（必要なら `HAVING` だがランタイム制限に注意）
-- Tumbling/ライブ運用では RocksDB のステートサイズに注意（詳細は `Tumbling.md`）
+### Push vs Pull
+- Push (EMIT CHANGES): streaming read, typically consumed via `ForEachAsync`
+- Pull (point-in-time): read materialized state via `TimeBucket.ReadAsync<T>` and related helpers
 
-**Push と Pull**
-- Push（EMIT CHANGES）: 永続ビュー/ライブ読み出し（`ForEachAsync`）
-- Pull: 代表例として `TimeBucket.ReadAsync<T>`（確定値の参照）
+### Caveats and notes
+- DECIMAL precision/scale is governed by the Avro schema; align POCO `[KsqlDecimal]` with registry policy
+- Some helpers like `DATEDIFF`/`FORMAT` might not be available across all versions; prefer application-side formatting when necessary
+- Aggregation cardinality: ensure `GROUP BY` keys are well-chosen; partitioning affects performance
+- Post-aggregation filtering may require `HAVING` or an extra step depending on the expression
+- Windowed/live designs materialize local state (RocksDB); monitor size and consider periodic maintenance (see [Streamiz-Clear](Streamiz-Clear))
 
-**対応サンプル（ローカルパス）**
-- クエリ基本: `/examples/query-filter\Program.cs`
-- ビュー/ToQuery: `/examples/view-toquery\Program.cs`（`DEPRECATED.md` 補足）
-- ウィンドウ基礎: `/examples/windowing\README.md`
-- ライブ集計購読: `/examples/bar-1m-live-consumer\Program.cs`
+### Samples (repo paths)
+- Query examples: `/examples/query-filter/Program.cs`
+- Views with `ToQuery`: `/examples/view-toquery/Program.cs` (see DEPRECATED.md for legacy notes)
+- Windowing: `/examples/windowing/README.md`
+- Live consumers: `/examples/bar-1m-live-consumer/Program.cs`
 
-**関連**
-- 全体図/流れ: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)
-- ビュー定義と時間足: [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling)
-
-
-
+### Related
+- End-to-end overview: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)
+- Modeling and windows: [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling)
