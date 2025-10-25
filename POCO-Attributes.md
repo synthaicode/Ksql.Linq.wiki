@@ -32,7 +32,8 @@ public class BasicMessage
 - API reference: [API-Reference](API-Reference)
 - Decimal constraints: [Constraints-Decimal](Constraints-Decimal)
 
-**Sample paths**
-- Attribute examples: `/examples/schema-attributes/Program.cs`
-- Basic produce/consume: `/examples/basic-produce-consume/Program.cs`
-- Hello World (POCO + produce/consume): `/examples/hello-world/Program.cs`
+### Examples
+- See: [Examples](Examples)
+- Attribute examples: `schema-attributes`
+- Basic produce/consume: `basic-produce-consume`
+- Hello World: `hello-world`

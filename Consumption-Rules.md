@@ -44,8 +44,9 @@ This page captures the practical rules for consuming with `ForEachAsync`: offset
 - Configuration: [Configuration-Reference](Configuration-Reference)
 - App settings (consumer group, AutoOffsetReset): [Appsettings](Appsettings)
 
-### Samples (repo paths)
-- Manual commit (offset control): `/examples/manual-commit/Program.cs`
-- Error handling + DLQ: `/examples/error-handling-dlq/Program.cs`
-- Retry on error: `/examples/retry-onerror/Program.cs`
-- Headers/metadata (advanced): `/examples/headers-meta/Program.cs`
+### Examples
+- See: [Examples](Examples)
+- Manual commit: `manual-commit`
+- Error handling + DLQ: `error-handling-dlq`
+- Retry on error: `retry-onerror`
+- Headers/metadata: `headers-meta`

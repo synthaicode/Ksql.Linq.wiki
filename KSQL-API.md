@@ -40,11 +40,10 @@ Scope: This page summarizes commonly used ksqlDB (KSQL) features as they relate 
 - Post-aggregation filtering may require `HAVING` or an extra step depending on the expression
 - Windowed/live designs materialize local state (RocksDB); monitor size and consider periodic maintenance (see [Streamiz-Clear](Streamiz-Clear))
 
-### Samples (repo paths)
-- Query examples: `/examples/query-filter/Program.cs`
-- Views with `ToQuery`: `/examples/view-toquery/Program.cs` (see DEPRECATED.md for legacy notes)
-- Windowing: `/examples/windowing/README.md`
-- Live consumers: `/examples/bar-1m-live-consumer/Program.cs`
+### Examples
+- See: [Examples](Examples)
+- Query basics: `query-filter`, `view-toquery`
+- Windowing: `windowing`, `bar-1m-live-consumer`
 
 ### Related
 - End-to-end overview: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)
