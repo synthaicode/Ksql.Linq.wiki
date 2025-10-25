@@ -53,3 +53,6 @@ ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing を
 - ビュー定義（ToQuery）: `/examples/view-toquery/Program.cs`（補足：DEPRECATED.md）
 - ウィンドウ集約: `/examples/windowing/README.md`
 - ライブ層消費: `/examples/bar-1m-live-consumer/Program.cs`
+
+
+

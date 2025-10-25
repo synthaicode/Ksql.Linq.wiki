@@ -85,5 +85,4 @@ WHERE Amount > 0;
 
 ---
 
-関連: [API-Workflow](API-Workflow), [Appsettings](Appsettings), [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ), [Tumbling](Tumbling)
-
+関連: [API-Workflow](API-Workflow), [Appsettings](Appsettings), [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ), [Tumbling-Overview](Tumbling-Overview)
