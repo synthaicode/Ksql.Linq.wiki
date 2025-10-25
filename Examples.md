@@ -1,5 +1,3 @@
-# Examples (Unified Guide)
-
 - Start with Shared Prerequisites and How to Run.
 - Then pick a category and example that fits your task.
 
@@ -70,4 +68,3 @@ dotnet run
 - KSQL API usage: [KSQL-API](KSQL-API)
 - Configuration details: [Configuration-Reference](Configuration-Reference)
 - Getting started: [Quick-Start](Quick-Start)
-
