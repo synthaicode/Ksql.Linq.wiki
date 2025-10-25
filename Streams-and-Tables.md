@@ -1,44 +1,55 @@
-## Stream / Table の説明
+## 概要 — Stream / Table の役割
 
-- デフォルトは Stream（逐次イベント）。`[KsqlTable]` を付与したエンティティは Table（最新行の写像・集約のキー空間）として扱います。
+Ksql.Linq では POCO に `[KsqlTable]` 属性を付与することで、Kafka Stream（逐次イベント）または Kafka Table（最新状態）として扱うことができます。
 
-### はじめに（位置づけ）
-- Stream はイベント列、Table は最新状態（changelog を元にローカル RocksDB にマテリアライズ）です。
-- 本ページは「使い分けとビュー定義」にフォーカス。全体像は [Overview](Overview) を参照。
+- Stream: イベント単位で処理（リアルタイム分析・ストリーム連鎖）
+- Table: 最新状態を保持（変更履歴は RocksDB にマテリアライズ）
 
-## 目次
-- はじめに（位置づけ）
-- 基本
-- ビュー定義（ToQuery）
-- タイムバケット系の慣習
-- 参照・関連
+要点: Stream は「時系列」、Table は「状態」。Ksql.Linq は両者を型安全に表現します。
 
-### 基本
-- Stream: `CREATE STREAM ...` を生成。時間順のイベント処理や派生ストリーム構築に最適。
-- Table: `CREATE TABLE ...` を生成。集約結果や最終値の参照、Join の相手として利用。
+### 位置づけ（なぜ必要か）
+POCO クラスの定義だけで Stream/Table を区別できます。Stream → Table の変換（集約／更新）も LINQ で表現可能です。本ページは「使い分け」と「ビュー定義（ToQuery）」を中心に解説します。全体像は [Overview](Overview) を参照してください。
 
-### ビュー定義（ToQuery）
-- `Entity<T>().ToQuery(q => q.From<S>().Where(...).Select(...))` で永続ビューを宣言。
-- 生成される KSQL は CSAS/CTAS（`CREATE STREAM/TABLE AS SELECT ...`）相当。
+## 基本構文と定義
+- Stream: `CREATE STREAM ...`
+- Table: `CREATE TABLE ...`
+- View（ToQuery）: `CREATE STREAM/TABLE AS SELECT ...`
 
-### タイムバケット系の慣習
-- 1秒行ストリーム: `<base>_1s_rows`
-- ライブ（直近 N 分）: `<base>_1m_live` など、`_live` サフィックスで短期保持。
-- ベース: `<base>_1m` のように長めに保持し、ライブはそこから派生させる。
+コード例（POCOベース）
+```csharp
+[KsqlTable("account_balance")]
+public class AccountBalance
+{
+    [KsqlKey] public string AccountId { get; set; } = string.Empty;
+    public decimal Balance { get; set; }
+}
+```
 
-### 参照・関連
-- 初期操作: `Ksql-First-Operations`
-- DDL/トピック方針: `Ddl-Topic-Policy`
+## ビュー定義（ToQuery）
+```csharp
+context.AccountBalance
+    .ToQuery(q => from a in q
+                  where a.Balance > 0
+                  select new { a.AccountId, a.Balance });
+```
+ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing をサポートし、定義は CSAS/CTAS として発行されます。
 
-**サンプル参照（ローカルパス）**
-- フィルタ例（LINQ）: `/examples/query-filter\Program.cs`
-- ビュー定義（ToQuery）: `/examples/view-toquery\Program.cs`（補足: `DEPRECATED.md`）
-- ウィンドウ/集約の要点: `/examples/windowing\README.md`
-- ライブ 1分バー購読: `/examples/bar-1m-live-consumer\Program.cs`
+## タイムバケット系（TimeBucket習慣）
+- 1秒ストリーム: `<base>_1s_rows`
+- ライブストリーム: `<base>_1m_live`, `<base>_5m_live`
+- ベース識別子: `<base>`（派生元）
 
-**関連**
-- Table の保存先指定（RocksDB）: [Appsettings](Appsettings)
-- 時間足/Tumbling の設計: [Tumbling](Tumbling)
+ヒント: ライブ層（`_live`）は `_rows` 層の派生で、RocksDB マテリアライズ後の安定化済みデータとして扱います。
 
+## 運用と参照
+- [Ksql-First-Operations](Ksql-First-Operations)
+- [Ddl-Topic-Policy](Ddl-Topic-Policy)
+- [Tumbling](Tumbling)
+- [Appsettings](Appsettings)
 
+## サンプルコード
+- フィルタ（LINQ）: `/examples/query-filter/Program.cs`
+- ビュー定義（ToQuery）: `/examples/view-toquery/Program.cs`（補足：DEPRECATED.md）
+- ウィンドウ集約: `/examples/windowing/README.md`
+- ライブ層消費: `/examples/bar-1m-live-consumer/Program.cs`
 
