@@ -44,6 +44,23 @@
 - 書込: `TimeBucket.WriteAsync<T>(ctx, Period.Minutes(n), T row, CancellationToken ct = default)`
 - 備考: 粒度は 1s/1m/5m/… 等。1s はベースストリーム（`{topic}_1s_rows`）に保持
 
+
+keys フィルタの指定方法（ReadAsync/ToListAsync 共通）
+- 形式: 主キーの並び順に合わせた配列（またはリスト）で指定する。
+  - 例: 主キーが `[BROKER, SYMBOL]` の場合、特定銘柄は `new[] { "X", "USDJPY" }`
+  - ブローカー単位での接頭一致は `new[] { "X" }`（主キーの「前方一致」フィルタ）
+- 省略/空配列: フィルタなし（全キー対象）。
+- 値の型: すべて文字列として渡す。数値や Guid などは文字列化して指定する。
+- �S��: keys �̐�Ԃ� POCO �̊��L�[�w��ˑ����ɂ��邱�ƁB
+  - ��L�[�ˑ��́u�v���p�e�B�
+����ˑ��v�܂��� `[KsqlKey(order)]` �ɂ���（Architecture-Overview/Primary-key rules）�B
+  - ���Ԃ��Ⴂ�����Ӗ�����Ȃ��B`[BROKER,SYMBOL]` �Ȃ� `new[]{ broker, symbol }` ����A`new[]{ symbol, broker }` �͍s�B
+- �O����一致: �ʑ��t�B���^�͍左�����̐�镶����ǉ������B����/�Ō�݂݂̂̂̃w�b�_�͎w�肵�Ȃ���B
+- 注意: keys は主キー列にのみ対応。時刻列（`BucketStart` など）でのフィルタは含めない。
+- 同等仕様: `TimeBucket.Get<T>(ctx, period).ToListAsync(keys, ct)` も同じフィルタ仕様。
+- Order: keys must follow the POCO primary-key order (property declaration order or [KsqlKey(order)]).
+- Prefix rule: partial filters must be a left-to-right prefix of the key tuple; middle or suffix-only filters are not supported.
+- 補助: 既定キー/トークンを束ねたい場合は `TimeBucket.Get<T>(ctx, period).WithKeys(keys).ToListAsync()` のようにスコープを利用できる.
 ## コアインターフェース
 - `IKsqlContext`: KSQL 連携のコンテキスト
 - `IEventSet<T>`: 型付き送受信 API

@@ -1,38 +1,43 @@
-1行サマリ: 観測は `*_1s_rows`/`*_1s_rows_last` と専用コンシューマで行い、DDLや集計は壊さない。
+目的: 観測（Observation）の要点をまとめます。Hub の機能を内包しており、lag の観測とリソース配分判断、起動時の監視頻度制御にも利用します。
 
-観測の基本
-- 1秒行ストリーム（`*_1s_rows`）は派生の材料。直接観測は最小限に留める。
-- 最新行TABLE（`*_1s_rows_last`）は Pull に最適。存在/最新の簡易確認に使う。
-- ライブ公開（`*_live` TABLE）は最終出力。利用者はここを監視する。
+## 1秒サマリ
+- 観測は `*_1s_rows`（行ストリーム）/`*_1s_rows_last`（最新TABLE）と、ライブの `*_live` TABLE を用いる。
+- 事前の DDL 準備は基本不要（不足時は自動で create-if-missing される）。
 
-最小コード例（1m Live 監視）
-- `Tumbling` を参照（POCO定義、ForEachAsync、WaitForEntityReadyAsync）。
+## 観測の構成
+- 1秒行ストリーム（`*_1s_rows`）: ソースとなる毎秒の行。最小粒度の観測点。
+- rows_last（`*_1s_rows_last`）: 直近1件を保持する TABLE。Pull で最新/存在チェックに使う。
+- ライブ（`*_live` TABLE）: 連続化（Continuation）後の確定行。アプリ側は主にここを購読する。
 
-rows_last の使いどころ
-- 起動時 Fill の基準（最新バケット取得/存在判定）。
-- 重複送出の抑止（存在チェックで idempotent）。
-- Pull の簡易ヘルスチェック（1件取得できるか）。
+代表コード（1m Live 監視）
+- DSL 例: `Tumbling` の POCO 定義、`ForEachAsync`、`WaitForEntityReadyAsync` などを用いる。
 
-行監視の責務分離
-- 生成: `KsqlContext.SchemaRegistration` が `*_1s_rows` と伴走の `*_1s_rows_last` を create-if-missing。
-- 起動/停止: `IRowMonitorCoordinator` が担い、アプリの生存期間に追随。
+## rows_last の使いどころ
+- 起動直後の Fill の基点（最新バケット/存在チェック）。
+- 既存データの有無を判定して二重生成を避ける（idempotent）。
+- Pull クエリで 1 件取得できることを確認してからライブ購読へ移行。
 
-関連ドキュメント
-- `Observation-Events`
-- `Ddl-Topic-Policy`
+## 行監視の起動制御とブート時イベント IF
+- 生成: `KsqlContext.SchemaRegistration` が `*_1s_rows` と `*_1s_rows_last` を create-if-missing で整備。
+- 起動/停止: `IRowMonitorCoordinator` が監視のライフサイクルを調停（`StartForResults(results, ct)`/`StopAsync()`）。
+- ブート時イベント IF: OSS では RowMonitorCoordinator を導入し、派生エンティティの監視を起動時に一括開始可能。
+  - 差し替え: `KsqlContextBuilder.WithRowMonitorCoordinator(...)` で独自 Coordinator を注入可能。
+  - 監視イベントは `RowMonitorEvent`（内部 IF）で購読し、lag/滞留・グレース遅延などを把握。
+  - 参照: diff_ksqlcontext_refactor_20251020.md / diff_ksqlcontext_refactor_20251021.md
 
+## Hub 内包と遅延（lag）観測
+- Observation は Hub（行ストリームの橋渡し）機能を内包。コンシューマ lag を観測し、CPU/メモリ/レプリカ数の配分判断に活用できる。
+- 防御的実装: 古いイベント（時系列逆転）はハブ側で検出してドロップ（参考: diff_hub_monotonic_guard_20251019.md）。
 
+## Streamiz/Kafka の監視対象化
+- Streamiz（Kafka Streams.NET）
+  - スレッド/タスク状態、リバランス、未処理例外を監視し、ログ/メトリクスに反映。
+  - 例外時の復旧方針（リトライ/再起動）を運用 Runbook に定義。
+- Kafka
+  - Consumer group lag、パーティション偏り、ブローカー到達性/エラー率を定期観測。
+  - トピックのパーティション/レプリケーション設定が期待と一致するか（起動時 Ensure で整合）。
 
-## ���O�̑��l�ƃ��V�[�Y����
-- Hub �機能を内包する観測により、コンシューマ lag を把握し、CPU/メモリの割当て判断に用いる。
-- 古いイベントはハブ側で防御的にドロップ（diff_hub_monotonic_guard_20251019.md 参照）。
-
-## Streamiz/Kafka �̗��m
-- Streamiz（Kafka Streams.NET）のスレッド状態・リバランス・例外を監視対象に含める。
-- Kafka コンシューマグループの lag を定期観測し、閾値超過でリソース（Pod/プロセス、CPU/メモリ）を調整。
-
-## �u�[�g�^�C���C�x���g IF
-- OSS では IRowMonitorCoordinator を導入。起動時に派生エンティティ監視を StartForResults(results, ct) で一括開始し、StopAsync() で停止。
-- KsqlContextBuilder.WithRowMonitorCoordinator(...) で差し替え/拡張可能。
-- 詳細: diff_ksqlcontext_refactor_20251020.md。
-- 監視頻度/対象や lag 通知ハンドラは Coordinator 側で集約する。
+## 関連
+- Operations（起動/監視の全体像）: [Operations-Startup-and-Monitoring](Operations-Startup-and-Monitoring)
+- DDL の方針: [Ddl-Topic-Policy](Ddl-Topic-Policy)
+- Tumbling 総合: [Tumbling-Overview](Tumbling-Overview)
