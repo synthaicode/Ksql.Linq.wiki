@@ -3,10 +3,7 @@
 - エンティティ（POCO）に付与する属性で、Kafka/ksqlDB との対応を宣言的に指定します。
 
 ## 設計前提: 共有 POCO プロジェクトと変更抑制
-- EF は実 DB からスキーマを逆引きできますが、ksqlDB は同等の逆引き手段がありません。
-- そのため、安定した構成（スキーマ）をコード側で定義・維持する必要があります。
-- 方針: 各アプリごとに POCO を改変せず、POCO を集約した共有プロジェクトを作り、全体の共有定義として参照します。
-- 効用: スキーマの一元管理、Schema Registry の互換性維持、ksqlDB DDL の揺れ防止、運用時の影響範囲縮小。
+EF は実 DB からスキーマを逆引きできますが、ksqlDB は同等の逆引き手段がありません。そのため、安定した構成（スキーマ）をコード側で定義・維持する必要があります。各アプリで POCO を改変せず、POCO を集約した共有プロジェクトを作り全体の共有定義として参照します。これにより、スキーマの一元管理、Schema Registry の互換性維持、ksqlDB DDL の揺れ防止、運用時の影響範囲縮小を図れます。
 
 **主な属性**
 - `[KsqlTopic(name)]`: トピック名を指定。
@@ -36,8 +33,9 @@ public class BasicMessage
 - 精度/制約: `Constraints-Decimal`
 
 **サンプル参照（ローカルパス）**
-- 属性の実装例: `/examples\schema-attributes\Program.cs`
-- 最小の POCO 送受信: `/examples\basic-produce-consume\Program.cs`
-- Hello World（POCO 定義→送受信）: `/examples\hello-world\Program.cs`
+- 属性の実装例: `/examples/schema-attributes\Program.cs`
+- 最小の POCO 送受信: `/examples/basic-produce-consume\Program.cs`
+- Hello World（POCO 定義→送受信）: `/examples/hello-world\Program.cs`
+
 
 

@@ -56,6 +56,6 @@
 
 ## 関連
 - [KSQL-API](KSQL-API)
-- [Mapping-General](Mapping-General)
+- [POCO-Attributes](POCO-Attributes)
 - [Tumbling](Tumbling)
 - [Sequence-and-Observation](Sequence-and-Observation)

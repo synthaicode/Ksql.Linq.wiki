@@ -50,10 +50,10 @@
 - 総合設定リファレンス: `docs/configuration_reference.md`
 
 **サンプル参照（ローカルパス）**
-- 設定ひな形と解説: `/examples\configuration\README.md`
-- 基本 appsettings: `/examples\configuration\appsettings.json`
-- 環境別設定例: `/examples\configuration\appsettings.Development.json`, `appsettings.Production.json`
-- 拡張マッピング設定: `/examples\configuration-mapping\appsettings.json`
+- 設定ひな形と解説: `/examples/configuration\README.md`
+- 基本 appsettings: `/examples/configuration\appsettings.json`
+- 環境別設定例: `/examples/configuration\appsettings.Development.json`, `appsettings.Production.json`
+- 拡張マッピング設定: `/examples/configuration-mapping\appsettings.json`
 
 **Table/TimeBucket のステートストア（RocksDB）の保存先**
 - なぜ必要か（前提）
@@ -90,6 +90,7 @@
 - 詳細図と流れ: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)。
 
 ---
+
 
 
 

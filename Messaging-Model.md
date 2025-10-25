@@ -2,13 +2,6 @@
 
 - Ksql.Linq は POCO から Kafka の Key/Value スキーマを自動導出し、シリアライズ/デシリアライズを管理します。
 
-## 目次
-- はじめに（位置づけ）
-- 設計ポイント
-- 属性（抜粋）
-- コード例
-- 参照・関連
-
 ### はじめに（位置づけ）
 - アプリは DSL/POCO を起点に、ksqlDB へ DDL を適用し、Kafka に入出力します。
 - 本ページは「送受信と POCO 設計」にフォーカスします。全体像は [Overview](Overview) と [Sequence-and-Observation](Sequence-and-Observation) を参照。
@@ -53,8 +46,9 @@ public class BasicMessage
 - 実務ヒント: 共有 POCO のバージョニング（SemVer 目安）と互換性ルール（後方互換を原則）をチーム規約として明文化。
 
 **サンプル参照（ローカルパス）**
-- 属性指定の実例: `/examples\schema-attributes\Program.cs`
-- ヘッダ/メタの扱い: `/examples\headers-meta\Program.cs`
-- 最小の送受信（POCO 利用）: `/examples\basic-produce-consume\Program.cs`
+- 属性指定の実例: `/examples/schema-attributes\Program.cs`
+- ヘッダ/メタの扱い: `/examples/headers-meta\Program.cs`
+- 最小の送受信（POCO 利用）: `/examples/basic-produce-consume\Program.cs`
+
 
 

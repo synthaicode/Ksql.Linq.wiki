@@ -53,13 +53,14 @@
 - Pull: 代表例として `TimeBucket.ReadAsync<T>`（確定値の参照）
 
 **対応サンプル（ローカルパス）**
-- クエリ基本: `/examples\query-filter\Program.cs`
-- ビュー/ToQuery: `/examples\view-toquery\Program.cs`（`DEPRECATED.md` 補足）
-- ウィンドウ基礎: `/examples\windowing\README.md`
-- ライブ集計購読: `/examples\bar-1m-live-consumer\Program.cs`
+- クエリ基本: `/examples/query-filter\Program.cs`
+- ビュー/ToQuery: `/examples/view-toquery\Program.cs`（`DEPRECATED.md` 補足）
+- ウィンドウ基礎: `/examples/windowing\README.md`
+- ライブ集計購読: `/examples/bar-1m-live-consumer\Program.cs`
 
 **関連**
 - 全体図/流れ: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)
 - ビュー定義と時間足: [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling)
+
 
 

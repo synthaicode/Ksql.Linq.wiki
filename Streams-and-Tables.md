@@ -31,13 +31,14 @@
 - DDL/トピック方針: `Ddl-Topic-Policy`
 
 **サンプル参照（ローカルパス）**
-- フィルタ例（LINQ）: `/examples\query-filter\Program.cs`
-- ビュー定義（ToQuery）: `/examples\view-toquery\Program.cs`（補足: `DEPRECATED.md`）
-- ウィンドウ/集約の要点: `/examples\windowing\README.md`
-- ライブ 1分バー購読: `/examples\bar-1m-live-consumer\Program.cs`
+- フィルタ例（LINQ）: `/examples/query-filter\Program.cs`
+- ビュー定義（ToQuery）: `/examples/view-toquery\Program.cs`（補足: `DEPRECATED.md`）
+- ウィンドウ/集約の要点: `/examples/windowing\README.md`
+- ライブ 1分バー購読: `/examples/bar-1m-live-consumer\Program.cs`
 
 **関連**
 - Table の保存先指定（RocksDB）: [Appsettings](Appsettings)
 - 時間足/Tumbling の設計: [Tumbling](Tumbling)
+
 
 

@@ -59,9 +59,9 @@ modelBuilder.Entity<Bar>().ToQuery(q => q.From<Tick>()
   - ディスク監視（容量・IOPS）と changelog からの復元時間の把握。
 
 **サンプル参照（ローカルパス）**
-- スケジュール＋Tumbling＋継続: `/examples\whenempty-schedule\Program.cs`
-- ライブ 1分バー購読: `/examples\bar-1m-live-consumer\Program.cs`
-- ウィンドウ/集約の要点: `/examples\windowing\README.md`
+- スケジュール＋Tumbling＋継続: `/examples/whenempty-schedule\Program.cs`
+- ライブ 1分バー購読: `/examples/bar-1m-live-consumer\Program.cs`
+- ウィンドウ/集約の要点: `/examples/windowing\README.md`
 
 **アーキテクチャ図（Tumbling パイプライン）**
 ```mermaid
@@ -504,4 +504,5 @@ spec:
   - ksqlDB DDL 反映が完了（永続クエリが RUNNING）
   - 内部トピック（repartition/changelog）の割当が安定
   - 初期レコードを一定件数処理（または rows_last が観測できた）
+
 

@@ -4,6 +4,13 @@
 - .NET 8 SDK
 - Kafka / Schema Registry / ksqlDB が起動済み
 
+処理の概要（何が起きるか）
+- 設定（BootstrapServers / SchemaRegistry.Url / KsqlDbUrl）を読み込み、`KsqlContext` を生成
+- `Entity<T>()` でエンティティを登録し、Avro スキーマを Schema Registry に登録
+- 必要な KSQL DDL を `CREATE / CREATE IF NOT EXISTS` で適用
+- `AddAsync` で送信、`ForEachAsync` で受信（Push）。失敗は `OnError`/DLQ 方針で処理
+- 伝播確認は rows_last/ライブ購読や `TimeBucket.ReadAsync` を利用
+
 最小 appsettings.json
 ```json
 {
