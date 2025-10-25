@@ -2,7 +2,7 @@
 
 まずは関係の整理（ここが重要）
 - Ksql.Linq は内部で Streamiz（Kafka Streams.NET）を用いてステートフル処理を実装しています。
-- そのため Ksql.Linq の TABLE/STREAM は、Streamiz のトポロジとローカル状態ストア（RocksDB）として動作します。
+- そのため Ksql.Linq の TABLE は、Streamiz のトポロジとローカル状態ストア（RocksDB）として動作します。STREAM はローカル状態を持たないため本手順の対象外です。
 - 結果として、各 TABLE ごとにローカルディスク上へ RocksDB ファイルが作成されます。
 - 本ページは Ksql.Linq 利用者向けの運用ガイドであり、「Streamizって何？」という前提知識がなくても、テーブルのローカル状態をどうメンテするかが分かるように記述します。
 
