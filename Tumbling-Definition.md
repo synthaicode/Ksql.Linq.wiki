@@ -1,6 +1,6 @@
-目的: Tumbling の最小定義と LINQ DSL の要点。
+Purpose: Minimal LINQ DSL needed to define Tumbling windows and aggregates.
 
-## 最小の定義（短い）
+## Basic definition (LINQ → KSQL)
 ```csharp
 modelBuilder.Entity<Bar>().ToQuery(q => q.From<Tick>()
   .Tumbling(r => r.TimestampUtc, new Windows { Minutes = new[] { 1, 5 } }, continuation: true)
@@ -17,10 +17,9 @@ modelBuilder.Entity<Bar>().ToQuery(q => q.From<Tick>()
   }));
 ```
 
-## オプション
-- Window 幅: `new Windows { Minutes = new[] { 1, 5, 15 } }`
-- Continuation（carry-forward）: `continuation: true`
-- スケジュール制約（取引時間帯など）: `TimeFrame<MarketSchedule>(...)` を併用
+## Options
+- Window sizes: `new Windows { Minutes = new[] { 1, 5, 15 } }` (also supports `Hours`, `Days`)
+- Continuation (carry‑forward): `continuation: true`
+- Scheduling (e.g., market hours): use `TimeFrame<MarketSchedule>(...)` where supported
 
-関連: [Tumbling-Overview](Tumbling-Overview), [KSQL-API](KSQL-API)
-
+Related: [Tumbling-Overview](Tumbling-Overview), [KSQL-API](KSQL-API)
