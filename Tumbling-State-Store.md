@@ -1,13 +1,15 @@
-目的: Table/TimeBucket が利用する Kafka Streams のステートストア（RocksDB）の保存先と運用の要点をまとめます。
+# Tumbling State Store (RocksDB)
 
-## 保存先（state.dir）
-- Kafka Streams はローカルディスクに RocksDB のステートを保持します。
-- 既定の保存先は実行環境依存です。明示的に `state.dir` を指定することを推奨します。
-- Ksql.Linq では次のいずれかで指定できます。
-  - 構成: `KsqlDsl:Common:AdditionalProperties["state.dir"]`
-  - 環境変数: `KsqlDsl__Common__AdditionalProperties__state.dir=/path/to/state`
+Purpose: Explain the Kafka Streams state store (RocksDB) used by Tables/TimeBuckets and how to configure and operate it.
 
-短い例（appsettings.json）
+## State directory (`state.dir`)
+- Kafka Streams stores local state in RocksDB on the application node.
+- The location is configurable; set `state.dir` explicitly to avoid surprises.
+- In Ksql.Linq you can set it via:
+  - appsettings: `KsqlDsl:Common:AdditionalProperties["state.dir"]`
+  - environment variable: `KsqlDsl__Common__AdditionalProperties__state.dir=/path/to/state`
+
+Example (appsettings.json)
 ```json
 {
   "KsqlDsl": {
@@ -19,37 +21,37 @@
 }
 ```
 
-### Windows の例（ローカル開発）
-- JSON で Windows パスを指定する場合はバックスラッシュをエスケープするか、スラッシュ表記でも可。
+### Windows paths (escaping)
+- When writing Windows paths in JSON, escape backslashes or use forward slashes.
 
-appsettings.json（例）
+appsettings.json (Windows)
 ```json
 {
   "KsqlDsl": {
     "Common": {
       "AdditionalProperties": {
         "state.dir": "C:/data/ksql-state/${SERVICE_ID}"
-        // または "C\\\\data\\\\ksql-state\\\\${SERVICE_ID}"
+        // or "C\\\\data\\\\ksql-state\\\\${SERVICE_ID}"
       }
     }
   }
 }
 ```
 
-PowerShell で環境変数指定（プロセス一時）
+PowerShell environment variable (process scope)
 ```powershell
-$env:KsqlDsl__Common__AdditionalProperties__state.dir = "C:\data\ksql-state\$env:SERVICE_ID"
+$env:KsqlDsl__Common__AdditionalProperties__state_dir = "C:\\data\\ksql-state\\$env:SERVICE_ID"
 ```
 
-よくある既定場所の例（ユーザー毎）
-- `%LOCALAPPDATA%\KsqlLinq\state\${SERVICE_ID}`
-- 例: `C:\Users\<User>\AppData\Local\KsqlLinq\state\dev-service`
+Suggested default for local dev
+- `%LOCALAPPDATA%\\KsqlLinq\\state\\${SERVICE_ID}`
+- Example: `C:\\Users\\<User>\\AppData\\Local\\KsqlLinq\\state\\dev-service`
 
-## 推奨配置
-- 単一ホスト/コンテナ: 書き込み耐久性の高いローカルパス（例: `/var/lib/app/state/<service-id>`）
-- Kubernetes: Pod に永続ボリュームをマウントし、`state.dir` をその配下に設定
+## Deployment notes
+- Bare metal/VM: mount a persistent local path for state, e.g., `/var/lib/app/state/<service-id>`
+- Kubernetes: mount a PersistentVolume and point `state.dir` at the mounted path
 
-Kubernetes の最小例（PVC 抜粋）
+Kubernetes — define a PVC
 ```yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -60,7 +62,7 @@ spec:
     requests: { storage: 50Gi }
 ```
 
-Deployment/StatefulSet（抜粋）
+Deployment/StatefulSet (snippet)
 ```yaml
 containers:
 - name: app
@@ -77,9 +79,10 @@ volumes:
   persistentVolumeClaim: { claimName: ksql-state-pvc }
 ```
 
-## 注意点
-- ステートは changelog トピックで復元可能ですが、`state.dir` を永続化すると再起動が高速になります。
-- `_live`（ライブ）とベーステーブルは保持期間の要件が異なります。保持はトピック設定で管理し、ステートはディスク容量を監視してください。
-- パーティション数（`NumPartitions`）やレプリケーション（`ReplicationFactor`）は changelog/repartition トピックにも影響します。
+## Caveats
+- State is rebuildable from changelog topics, but setting a stable `state.dir` speeds restarts.
+- Live (`*_live`) vs base tables have different retention; manage topic retention for storage, and monitor local state on disk.
+- Partitions (`NumPartitions`) and replication (`ReplicationFactor`) affect changelog/repartition topic count and throughput.
 
-関連: [Tumbling](Tumbling), [Streams-and-Tables](Streams-and-Tables)
+Related: [Tumbling](Tumbling), [Streams-and-Tables](Streams-and-Tables)
+
