@@ -1,33 +1,33 @@
-目的: MarketSchedule（取引スケジュール）と rows_last（最新1秒行）の役割と注意点をまとめます。
+﻿Purpose: Describe how to use MarketSchedule with TimeFrame to limit tumbling windows to trading hours, and how `rows_last` (latest 1s snapshot) fits in.
 
-## MarketSchedule と TimeFrame
-- 役割: 営業時間内のみ集計したい場合に、イベントとスケジュールを結合して時間帯を制約する。
-- 定義例: `TimeFrame<MarketSchedule>(join 条件, dayKey: s => s.MarketDate)`
-  - join 条件の例: `r.Broker == s.Broker && r.Symbol == s.Symbol && s.OpenTimeUtc <= r.TimestampUtc && r.TimestampUtc < s.CloseTimeUtc`
-  - dayKey: 集計日（市場日）をキー化。UTC 日と異なる場合はここで正規化する。
-- 境界の考え方:
-  - `OpenTimeUtc/CloseTimeUtc` の半開区間で扱い、Close ちょうどは翌スロットへ。
-  - `1d` は通常 UTC 起点。市場日に合わせたい場合は TimeFrame で日境界を与えた上で、`1d` は「上位集計」として扱う。
-- Continuation との関係:
-  - `continuation: true` の場合、スケジュール内の欠損は前回 Close を carry-forward（繰り越し）。休場や時間外には carry-forward しない。
+## MarketSchedule with TimeFrame
+- Use case: only aggregate during market hours (e.g., 09:00–15:00 UTC), skipping off‑hours.
+- Syntax: `TimeFrame<MarketSchedule>(join, dayKey: s => s.MarketDate)`
+  - Example join: `r.Broker == s.Broker && r.Symbol == s.Symbol && s.OpenTimeUtc <= r.TimestampUtc && r.TimestampUtc < s.CloseTimeUtc`
+  - `dayKey`: key used to group per trading day. If your schedule’s day is not UTC calendar day, use a field such as `MarketDate`.
+- Notes:
+  - Treat `OpenTimeUtc`/`CloseTimeUtc` as inclusive/exclusive respectively; Close is typically exclusive.
+  - A pure `1d` window is UTC‑based. When day boundaries differ, prefer TimeFrame to align business day windows; treat `1d` as a generic baseline only.
+- Relation to Continuation:
+  - With `continuation: true`, the next window’s open carries the previous Close across gaps (carry‑forward). Outside the schedule, carry‑forward does not apply.
 
-## MarketSchedule のデータ設定（例）
-POCO（C#）の例
+## MarketSchedule schema
+POCO (C#)
 ```csharp
 [KsqlTable("market_schedule")]
 public class MarketSchedule
 {
   [KsqlKey(0)] public string Broker { get; set; } = string.Empty;
   [KsqlKey(1)] public string Symbol { get; set; } = string.Empty;
-  public DateOnly MarketDate { get; set; }          // 市場日（ローカル定義）
+  public DateOnly MarketDate { get; set; }          // Trading day (local business definition)
   public DateTime OpenTimeUtc  { get; set; }        // UTC
   public DateTime CloseTimeUtc { get; set; }        // UTC
-  public DateTime? BreakStartUtc { get; set; }      // 省略可（昼休み等）
-  public DateTime? BreakEndUtc   { get; set; }      // 省略可
+  public DateTime? BreakStartUtc { get; set; }      // Optional
+  public DateTime? BreakEndUtc   { get; set; }      // Optional
 }
 ```
 
-KSQL（概念）
+KSQL (DDL)
 ```sql
 CREATE TABLE market_schedule (
   Broker STRING KEY,
@@ -40,67 +40,65 @@ CREATE TABLE market_schedule (
 );
 ```
 
-設定の要点
-- Open/Close/Break は UTC で保持。MarketDate は市場カレンダーに合わせる。
-- TimeFrame では `dayKey: s => s.MarketDate` を指定し、09:00-15:00 など時間帯外の Tick は除外する。
-- 休場日は行を持たない（または Open=Close の同値）ことで丸ごと除外。
+Guidelines
+- Store Open/Close/Break in UTC; keep `MarketDate` as your business day key.
+- In TimeFrame, set `dayKey: s => s.MarketDate`; ticks outside 09:00–15:00 (per schedule) are ignored.
+- Holidays/closed days can be represented with Open=Close.
 
-## rows_last（最新1秒行）
-- 目的: 1秒粒度の生行から「最新のみ」を参照したい用途向けの補助テーブル。
-- 典型 DDL（概念）:
+## rows_last (latest 1s snapshot)
+- Purpose: auxiliary table that keeps only the latest 1‑second record per key.
+- DDL (idea):
   - `CREATE TABLE <base>_1s_rows_last AS SELECT LATEST_BY_OFFSET(*) FROM <base>_1s_rows GROUP BY keys;`
-- 利用場面:
-  - 「いまの値」を確認（UI/監視）、またはベース再計算の初期値として参照。
-- 注意:
-  - compact（cleanup.policy）を使うと最新のみ保持に向くが、用途に応じて delete との組合せを検討。
-  - 1秒 rows 自体の保持は短く（5〜30分）し、長期はベース系列で保持。
+- Usage:
+  - For UI/ops checks and as a quick presence/health indicator.
+- Retention:
+  - If using compaction (`cleanup.policy=compact`), snapshot keeps only latest; combine with `delete` as needed.
+  - 1s rows are usually short‑retained (e.g., 5–30 minutes), while base frames retain longer.
 
-### Continuation との関係
-- Continuation は「同一スケジュール内で前回 Close を繰り越す」仕組み。rows_last はその日の最新値キャッシュとして参照し得るが、休場や時間外をまたいで繰り越してはいけない。
-- 再起動後に継続する際、直前の Close を rows_last で補助的に復元する場合は、rows_last のタイムスタンプが「当該 TimeFrame（営業時間帯）内」であることを必ず確認する。
-- スケジュール外の rows_last は Continuation の種には使わない（開始時はその枠の最初の tick が入るまで Open/Close を確定しない）。
+### Continuation interplay
+- Continuation carries the last Close across windows during active schedule; `rows_last` simply reflects the latest tick per key and does not itself apply carry‑forward.
+- If you re‑create rows_last during live continuation, ensure its timing aligns with the TimeFrame to avoid gaps or stale Close.
+- Do not use rows_last as the driver for continuation; let windows open from ticks per schedule.
 
- 
+## Example (ticks → 1m windows)
+Setup
+- MarketSchedule: 2025‑01‑15, open 09:00:00 UTC, close 15:00:00 UTC; mid‑day break 11:30–12:30 UTC
+- `continuation=true`, key Broker=BRK, Symbol=AAA
 
-## 対応例（Tick → 1分足の生成）
-前提
-- MarketSchedule: 2025-01-15 の 09:00:00–15:00:00（UTC）を営業、昼休み 11:30–12:30（UTC）
-- continuation=true、対象は Broker=BRK, Symbol=AAA
-
-Tick（一部）
+Ticks (excerpt)
 ```
-08:59:58  AAA 100.0   ← 時間外（除外）
-09:00:05  AAA 100.5   ← 営業開始後、最初の約定
+08:59:58  AAA 100.0   # off‑hours
+09:00:05  AAA 100.5   # start of session; first tick
 09:00:20  AAA 101.0
 09:00:50  AAA 100.8
 09:01:40  AAA 100.7
 11:29:50  AAA 101.2
-12:10:00  AAA 101.3   ← 昼休み（除外）
-12:30:10  AAA 101.1   ← 営業再開後
-15:00:00  AAA 101.0   ← Close ちょうどは次スロット扱い（除外）
+12:10:00  AAA 101.3   # within break (ignored)
+12:30:10  AAA 101.1   # session resumes
+15:00:00  AAA 101.0   # at close (exclusive)
 ```
 
-生成される 1分足（概念）
+Resulting 1m windows (illustrative)
 ```
 09:00:00–09:01:00  O=100.5 H=101.0 L=100.5 C=100.8
-09:01:00–09:02:00  O=100.8 H=100.8 L=100.7 C=100.7   （09:01の最初が欠けても継続: O は前足の C）
-…
-11:30:00–12:30:00  休止（行なし。continuation でも休場に carry-forward しない）
+09:01:00–09:02:00  O=100.8 H=100.8 L=100.7 C=100.7   # 09:01 open uses previous Close
+...
+11:30:00–12:30:00  break (no bars)
 12:30:00–12:31:00  O=101.1 H=101.1 L=101.1 C=101.1
 ```
 
-メモ
-- continuation=false の場合は、09:01 の最初が無ければその足は生成されず欠番になる。
-- Close ちょうどのタイムスタンプは半開区間のため次枠扱い＝当日の最終足には含めない。
+Notes
+- With `continuation=false`, the 09:01 Open would not backfill from 09:00 Close.
+- The close timestamp is exclusive; treat bars as half‑open intervals.
 
-関連: [Tumbling-Overview](Tumbling-Overview), [Tumbling-Topics-Config](Tumbling-Topics-Config)
+Related: [Tumbling-Overview](Tumbling-Overview), [Tumbling-Topics-Config](Tumbling-Topics-Config)
 
-## 対応例（5分足）
-考え方
-- 直接 5 分で集計するか（推奨）、1 分足から再集計するかの2通りがあります。
-- 再集計はソースの 1 分足が「生の tick から忠実に OHLC を出したもの」である前提が必要です。
+## 5‑minute example
+Consider whether to compute native 5‑minute bars or derive from 1‑minute bars.
+- Native 5m: aggregate source ticks per 5‑minute window directly.
+- Derived: resample from 1m bars; ensure alignment and semantics match your needs.
 
-LINQ DSL（直接 5 分）
+LINQ DSL (native 5m)
 ```csharp
 modelBuilder.Entity<Bar5m>().ToQuery(q => q.From<Tick>()
   .TimeFrame<MarketSchedule>(/* join */, dayKey: s => s.MarketDate)
@@ -114,20 +112,20 @@ modelBuilder.Entity<Bar5m>().ToQuery(q => q.From<Tick>()
     High = g.Max(x => x.Bid),
     Low  = g.Min(x => x.Bid),
     Close= g.LatestByOffset(x => x.Bid)
-  }));
+  });
 ```
 
-命名と保持（例）
-- トピック: `bar_5m_live`, `bar_5m`
-- 保持目安: `_live` は 10〜30 分、`_5m` は 14〜60 日（詳細は [Tumbling-Topics-Config](Tumbling-Topics-Config)）
+Topics/retention (example)
+- Topics: `bar_5m_live`, `bar_5m`
+- Retention: keep `_live` short (e.g., 10–30 min), `_5m` longer (e.g., 14–60 days). See [Tumbling-Topics-Config](Tumbling-Topics-Config).
 
-## 対応例（1時間足）
-ポイント
-- TimeFrame で市場時間に制約しているため、1 時間窓に昼休みが跨っていても、休場中の tick は除外されます。
-- continuation=true の場合でも休場時間帯は carry-forward しません（休場は非連続）。
-- 1 時間窓内に有効 tick が一件もなければ、その窓の足は生成されません。
+## 1‑hour example
+Points
+- TimeFrame enforces active session; off‑session ticks are ignored.
+- With `continuation=true`, gaps within session carry the last Close forward.
+- If no ticks occur within an hour window, that bar may be absent.
 
-LINQ DSL（1 時間）
+LINQ DSL (1h)
 ```csharp
 modelBuilder.Entity<Bar1h>().ToQuery(q => q.From<Tick>()
   .TimeFrame<MarketSchedule>(/* join */, dayKey: s => s.MarketDate)
@@ -141,13 +139,13 @@ modelBuilder.Entity<Bar1h>().ToQuery(q => q.From<Tick>()
     High = g.Max(x => x.Bid),
     Low  = g.Min(x => x.Bid),
     Close= g.LatestByOffset(x => x.Bid)
-  }));
+  });
 ```
 
-命名と保持（例）
-- トピック: `bar_1h_live`, `bar_1h`
-- 保持目安: `_live` は 10〜120 分、`_1h` は 30〜180 日（詳細は [Tumbling-Topics-Config](Tumbling-Topics-Config)）
+Topics/retention (example)
+- Topics: `bar_1h_live`, `bar_1h`
+- Retention: `_live` 10–120 min, `_1h` 30–180 days. See [Tumbling-Topics-Config](Tumbling-Topics-Config).
 
-## 連鎖集計 vs 直接集計（注意点）
-- 1m→5m→1h のように下位足から再集計する場合、各足の Open/Close が「最初/最後の tick」由来であることが重要です。
-- 中間でフィルタや再サンプリングを挟むと、5m/1h の High/Low/Close が歪む可能性があります。可能なら各粒度で直接集計する設計を推奨します。
+## Aggregation vs resampling (practical note)
+- When computing multiple frames (1m/5m/1h), using native aggregation per frame ensures window‑aligned Open/Close taken from the first/last tick in the window.
+- Resampling coarser frames from finer bars may miss intra‑window extremes; prefer native aggregation when correctness matters.
