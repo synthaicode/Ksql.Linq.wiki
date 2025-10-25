@@ -1,15 +1,13 @@
-# Lag-Monitoring-and-Tuning
+﻿Purpose: Summarize how to monitor lag and tune behavior. Details of observation streams live on a separate page (Observation-Events). This page focuses on lag monitoring (e.g., RowMonitor) and practical tuning.
 
-目的: Lag の可視化と調整方針をまとめます。Observation ストリームの概念は別ページ（Observation-Events）に委譲し、本ページでは Lag の監視実装（RowMonitor 等）と運用上のチューニング指針に焦点を当てます。
+## What to monitor
+- Consumer group lag (topic/partition delay)
+- Per-key lag (row-level; difference between now and `RecordTimestampUtc`)
+- Node resources (CPU/memory/disk IO) and local state size (state.dir/RocksDB)
 
-## 何を監視するか
-- Consumer group lag（トピック/パーティション単位の遅延）
-- per-key lag（行単位、`RecordTimestampUtc` と現在時刻の差）
-- ノード資源の利用状況（CPU/メモリ/ディスク IO、state.dir のサイズ推移）
-
-## RowMonitor による per-key lag 例
+## Per-key lag with RowMonitor
 ```csharp
-// 例: OSS では RowMonitor は IF。必要に応じて自前実装/DI で差し替え。
+// Note: In OSS, RowMonitor is an interface. Provide your own or wire via DI.
 using var sub = ctx.SubscribeRowsMonitor("<base>_1s_rows", async evt =>
 {
     var lag = DateTimeOffset.UtcNow - evt.RecordTimestampUtc;
@@ -19,36 +17,36 @@ using var sub = ctx.SubscribeRowsMonitor("<base>_1s_rows", async evt =>
 });
 ```
 
-## Kafka/ksqlDB の確認ポイント
-- Kafka group lag の把握
+## Kafka/ksqlDB checks
+- Kafka group lag
   - `kafka-consumer-groups.sh --describe --group <group>`
-- ksqlDB クエリの状態
-  - `SHOW QUERIES;` で RUNNING/REBALANCING などを確認
-  - 必要に応じて `TERMINATE`/再作成、クエリの並列度や分割設計を見直す
+- ksqlDB query state
+  - `SHOW QUERIES;` to confirm RUNNING/REBALANCING
+  - If needed, `TERMINATE`/recreate, and review query parallelism/partitioning
 
-## 調整の目安（ガイド）
-- Lag が N 秒以上継続する場合:
-  - まずは Kafka 側のスループット（パーティション数、ブローカー負荷、ACK 設定）を確認
-  - アプリの並列度（インスタンス数、スレッド数）や Pod/VM の CPU/メモリ枠を増強
-  - state.dir（RocksDB）の IO が飽和していないか確認し、ディスク帯域やストレージ階層を見直し
-- 断続的なスパイクの場合:
-  - バースト吸収のためのバッファや、CTAS/集約の窓サイズ/グレース期間の見直し
-  - `rows_last` など Pull 系の参照頻度/重さ（返却行数やフィルタ）を調整
+## Tuning guide (practical)
+- Sustained high lag (seconds/minutes):
+  - Check Kafka throughput first (partitions, broker load, ACKs)
+  - Increase app parallelism (instances/threads) and Pod/VM CPU/memory
+  - Verify RocksDB IO is not saturated; adjust disk bandwidth/storage tier
+- Intermittent spikes:
+  - Add buffering for bursts; revisit CTAS/aggregation window size/grace period
+  - For Pull/readers like `rows_last`, tune frequency and payload (limits/filters)
 
-## 運用 Tips
-- 観測イベントを活用して RUNNING/WAIT 状態をフックし、Lag 増大時の通知/自動調整（スケール）を検討
-- RowMonitor の集計はメトリクス基盤（Prometheus 等）に送り、ダッシュボード化する
-- メンテナンス: ローカル状態の肥大化は [Streamiz-Clear](Streamiz-Clear) の手順で適宜クリーンアップ
+## Ops tips
+- Use observation events to hook RUNNING/WAIT and trigger notifications or autoscaling on lag increase
+- Export RowMonitor metrics to your telemetry (e.g., Prometheus) and dashboard
+- Maintenance: control local state growth with [Streamiz-Clear](Streamiz-Clear)
 
-## 背景知識（簡易）
-- Streamiz（Kafka Streams.NET）
-  - ワーカースレッド/タスク単位で処理し、スケーラブルに拡張
-  - ローカル状態は RocksDB。再構築/再ウォームが前提
+## Background
+- Streamiz (Kafka Streams.NET)
+  - Processes with worker threads/tasks; scales horizontally
+  - Local state lives in RocksDB; rebuild/warm-up is expected
 - Kafka
-  - consumer group lag、パーティション、ブローカー/ネットワークのヘルスがスループットのボトルネックに
-  - トピック設定（retention, compaction, partitions）と workload の適合が重要
+  - Consumer group lag, partitions, broker/network health often bound throughput
+  - Topic settings (retention, compaction, partitions) must fit workload
 
-## 関連
-- 観測ストリームとイベント: [Observation-Events](Observation-Events)
-- 起動手順: [Operations-Startup](Operations-Startup)
-- ローカル状態のメンテ: [Streamiz-Clear](Streamiz-Clear)
+## Related
+- Observation streams/events: [Observation-Events](Observation-Events)
+- Startup ops: [Operations-Startup](Operations-Startup)
+- Local state maintenance: [Streamiz-Clear](Streamiz-Clear)
