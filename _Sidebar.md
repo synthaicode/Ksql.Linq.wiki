@@ -23,9 +23,9 @@
 
 **Operations（運用・手順）**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
+- [Operations-Startup-and-Monitoring](Operations-Startup-and-Monitoring)
 - [Appsettings](Appsettings)
 - [Examples](Examples)
-- [Ops-Cautions-Summary](Ops-Cautions-Summary)
 
 **Reference（リファレンス）**
 - [Architecture-Overview](Architecture-Overview)
@@ -39,3 +39,5 @@
 - [Ksql-First-Operations](Ksql-First-Operations)
 - [Ksql-First-Operations-Update](Ksql-First-Operations-Update)
 - [Function-Support](Function-Support)
+
+

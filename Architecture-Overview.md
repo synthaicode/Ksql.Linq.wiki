@@ -40,15 +40,15 @@ flowchart TB
 ### 🔄 Typical flow across layers
 The sequence below shows a representative path from `Set&lt;T&gt;()` registration to the Kafka platform.
 
-```mermaid
-flowchart TB
-    A["Application<br/>Set&lt;T&gt;() and OnModelCreating"] --> B["Context Definition<br/>KsqlContext & KsqlModelBuilder<br/>MappingRegistry"]
-    B --> C["Entity Metadata Management<br/>MappingRegistry"]
-    C --> D["Query & Stream Composition<br/>LINQ→KSQL, KStream/KTable"]
-    D --> E["Messaging<br/>Serialization, DLQ"]
-    E --> F["Kafka Streams API"]
-    F --> G["Kafka / Schema Registry / ksqlDB"]
-```
+
+Concise runtime sequence from registration to platform:
+- Register entities via `Set<T>()` and `OnModelCreating` (Application)
+- Build context and metadata (`KsqlContext`, `KsqlModelBuilder`, `MappingRegistry`)
+- Compose queries and generate KSQL/topologies (LINQ → KSQL, KStream/KTable)
+- Produce/consume with serializers and DLQ handling (Messaging)
+- Execute via Streamiz Kafka Streams API
+- Persist and query on Kafka / Schema Registry / ksqlDB
+
 
 Layer-specific structure and key classes are documented under Reference pages.
 
@@ -56,7 +56,6 @@ Layer-specific structure and key classes are documented under Reference pages.
 
 ### 🔁 Related documents
 - `Configuration-Reference`: appsettings ↔ DSL mapping
-- `Ops-Cautions-Summary`: operational constraints and design rationale
 - `dev_guide.md`: implementation rules for extending the DSL or adding features
 - `Reference`: responsibilities and extension points per namespace
 
@@ -93,7 +92,6 @@ Prepared by Hiromu / Reviewed by Kyōka & Kusunoki
 
 ### Related documents
 - [getting-started.md](./getting-started.md)
-- [Ops-Cautions-Summary](./Ops-Cautions-Summary)
 - [Story: From Set&lt;T&gt;() to Messaging](./architecture/entityset_to_messaging_story.md)
 - [Key-Value Flow Architecture (POCO ↔ Kafka)](./architecture/key_value_flow.md)
 - [Query → KsqlContext → Mapping/Serialization Flow](./architecture/query_ksql_mapping_flow.md)

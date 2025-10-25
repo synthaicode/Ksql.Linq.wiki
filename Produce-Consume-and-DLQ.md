@@ -94,7 +94,7 @@ kcat -b broker:9092 -t <source-topic> -C -o beginning -e | grep '<failed-cid>'
 
 ## 関連
 - 設定（DLQ/Consumer）: [Appsettings](Appsettings)
-- 運用注意の要点: [Ops-Cautions-Summary](Ops-Cautions-Summary)
+- 設定（トピック単位の上書き）: [Configuration-Reference — 1.2 Topics (per-topic settings)](Configuration-Reference#12-topics-per-topic-settings)
 
 ## トラブルシュート
 - 受信しない/遅い: group lag を確認（kafka-consumer-groups.sh --describe）。Ready 条件（DDL 反映/内部トピック安定/観測イベント）を満たすか確認

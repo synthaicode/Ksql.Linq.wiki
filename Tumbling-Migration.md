@@ -40,6 +40,16 @@ await ctx.EnsureRowsLastTableAsync<Bar>();
 - [ ] 必要なら CTAS または 1s rows 初回投入で rows_last を最新化した
 - [ ] Continuation（連続化）を有効にしてライブ購読/バックフィルを開始した
 
+## Appsettings の適用順（オーバーライド順）
+- コードでの明示設定（Builder/Fluent API）
+- 環境変数（`KsqlDsl__...` など）/ コマンドライン
+- `appsettings.{Environment}.json`
+- `appsettings.json`
+- 既定値（[DefaultValue] 属性。未設定時のみ適用）
+
+メモ
+- .NET の IConfiguration は「追加順にマージ、後勝ち」です。構成ビルダーでの追加順に注意してください。
+
 KsqlContext から直接呼ぶ場合
 ```csharp
 await ctx.EnsureRowsLastTableAsync<Bar>();

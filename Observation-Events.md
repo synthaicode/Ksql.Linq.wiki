@@ -19,7 +19,20 @@ rows_last の使いどころ
 
 関連ドキュメント
 - `Observation-Events`
-- `Ops-Cautions-Summary`
 - `Ddl-Topic-Policy`
 
 
+
+## ���O�̑��l�ƃ��V�[�Y����
+- Hub �機能を内包する観測により、コンシューマ lag を把握し、CPU/メモリの割当て判断に用いる。
+- 古いイベントはハブ側で防御的にドロップ（diff_hub_monotonic_guard_20251019.md 参照）。
+
+## Streamiz/Kafka �̗��m
+- Streamiz（Kafka Streams.NET）のスレッド状態・リバランス・例外を監視対象に含める。
+- Kafka コンシューマグループの lag を定期観測し、閾値超過でリソース（Pod/プロセス、CPU/メモリ）を調整。
+
+## �u�[�g�^�C���C�x���g IF
+- OSS では IRowMonitorCoordinator を導入。起動時に派生エンティティ監視を StartForResults(results, ct) で一括開始し、StopAsync() で停止。
+- KsqlContextBuilder.WithRowMonitorCoordinator(...) で差し替え/拡張可能。
+- 詳細: diff_ksqlcontext_refactor_20251020.md。
+- 監視頻度/対象や lag 通知ハンドラは Coordinator 側で集約する。
