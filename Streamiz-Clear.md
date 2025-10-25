@@ -1,77 +1,78 @@
-# Ksql.Linq（Streamiz）ローカル状態（RocksDB）メンテナンス
+# Ksql.Linq (Streamiz) Local State (RocksDB) Maintenance
 
-まずは関係の整理（ここが重要）
-- Ksql.Linq は内部で Streamiz（Kafka Streams.NET）を用いてステートフル処理を実装しています。
-- そのため Ksql.Linq の TABLE は、Streamiz のトポロジとローカル状態ストア（RocksDB）として動作します。STREAM はローカル状態を持たないため本手順の対象外です。
-- 結果として、各 TABLE ごとにローカルディスク上へ RocksDB ファイルが作成されます。
-- 本ページは Ksql.Linq 利用者向けの運用ガイドであり、「Streamizって何？」という前提知識がなくても、テーブルのローカル状態をどうメンテするかが分かるように記述します。
+Context (read this first)
+- Ksql.Linq uses Streamiz (Kafka Streams.NET) under the hood to implement stateful processing.
+- Therefore Ksql.Linq TABLEs are materialized using Streamiz topology plus a local state store (RocksDB). STREAMs do not keep local state and are out of scope for this maintenance.
+- Each TABLE creates RocksDB files under the application's local disk.
+- This page targets Ksql.Linq users and explains how to maintain TABLE local state even if you don't know Streamiz internals.
 
-背景
-- 運用を続けるとチェックポイントや SST ファイルが蓄積し、放置するとディスク使用量が肥大化します。
-- そこで、テーブルのローカル状態（RocksDB）を安全にクリアし、必要な範囲だけ再ウォームするメンテナンス手段を提供します。
+Background
+- Over time, checkpoints and leveled SST files accumulate. If left as is, local disk usage grows.
+- The goal is to safely clear TABLE local state (RocksDB) and re‑warm only what is needed via reads, keeping disk usage healthy.
 
-## 目的とアプローチ
-- 目的: Ksql.Linq の TABLE が持つローカル状態（RocksDB）を安全にクリアし、必要な範囲で再ウォームして健全なサイズに保つ。
-- アプローチ: 論理クリア（再構築前提）を基本とし、必要時のみ物理削除を選択。対象のスコープはフレーム/トピックで絞り込み可能。
+## Purpose and Approach
+- Purpose: keep Ksql.Linq TABLE local state (RocksDB) lean by clearing and on‑demand re‑warming.
+- Approach: prefer logical clear (rebuild on access); use physical deletion only when necessary. Scope can be narrowed by frames/topics.
 
-## 提供するメンテナンス手段（KsqlContext API）
-- 一括クリア（推奨）: `KsqlContext.ClearStreamizState(deleteStateDirs = false)`
-  - 各テーブルのローカル状態を論理的にクリア。アプリ再実行や Pull/一覧取得により必要分だけ再ウォームされます。
-  - `deleteStateDirs: true` の場合はローカルの RocksDB ディレクトリを物理削除（CI/完全クリーン用途。通常運用では非推奨）。
+## Maintenance APIs (KsqlContext)
+- Bulk clear (recommended): `KsqlContext.ClearStreamizState(deleteStateDirs = false)`
+  - Logically clears local state for all eligible tables. Subsequent Pull/list reads re‑warm what is needed.
+  - Set `deleteStateDirs: true` only when you need to physically remove local RocksDB directories (e.g., CI or one‑off deep clean). Default is `false`.
 
-- スコープ指定クリア（対象を絞る）:
+- Scoped variants (limit impact):
   - `ClearStreamizStateFor<TBase>(frames, includeHub, includeRowsLast, deleteStateDirs, dryRun, ct)`
   - `ClearStreamizStateByTopics(topics, deleteStateDirs, dryRun, ct)`
 
-主なオプション
-- `frames`: `"1m","5m","15m","60m","1d","7d"` など、対象フレームを限定。
-- `includeHub`: `*_1s_rows`（1 秒行リスト）を含める場合は `true`。
-- `includeRowsLast`: `*_1s_rows_last`（最終スナップショット）を含める場合は `true`（通常は `false`）。
-- `deleteStateDirs`: ローカル RocksDB ディレクトリを物理削除（既定 `false`）。
-- `dryRun`: 対象やサイズを一覧表示のみ（削除は行わない）。
+Key options
+- `frames`: e.g., `"1m","5m","15m","60m","1d","7d"` to target window frames
+- `includeHub`: include `*_1s_rows` (1‑second rows) when `true`
+- `includeRowsLast`: include `*_1s_rows_last` (latest snapshot) when `true` (usually not required)
+- `deleteStateDirs`: physically delete local RocksDB directories (default `false`)
+- `dryRun`: list targets and sizes only, without deleting
 
-補足（命名について）
-- API 名は `ClearStreamizState` ですが、実際の対象は「Ksql.Linq/Streamiz が管理する各テーブルのローカル状態ストア」です。
+Note on naming
+- The method name is `ClearStreamizState`, but the practical target is the local state stores that Ksql.Linq/Streamiz manage for TABLEs.
 
-## 使い分けの目安
-- 論理クリア（既定）: 定期メンテ、サイズ肥大、スキーマ/ロジック変更後の再構築に。
-- 物理削除: CI や一度きりの完全クリーン、破損が疑われる場合など最小限の用途に限定。
-- スコープ限定: 影響を抑えたい場合（例: `1m` だけ、`*_live` だけ など）。
+## When to Use What
+- Logical clear (default): routine maintenance, disk growth, rebuild after schema/logic changes
+- Physical delete: CI/ephemeral environments, suspected corruption; use sparingly
+- Scoped clear: minimize blast radius (e.g., only `1m`, or only `*_live`)
 
-## 実行手順（推奨フロー）
-1) 一時停止/単独起動
-   - 競合書き込みを避けるため、本番外の環境で単独起動または対象処理を一時停止。
-2) クリアを実行
+## Procedure (Recommended Flow)
+1) Pause/solo run
+   - Avoid concurrent writers. In non‑production, run a single instance or pause conflicting jobs.
+2) Clear
 ```csharp
 await using var ctx = /* Build context */;
 ctx.ClearStreamizState(deleteStateDirs: false);
 ```
-3) 再ウォームと動作確認
-   - 観測イベントで `RUNNING`（例: `streamiz.state: running`）を確認。
-   - Pull / `ToListAsync` で 1 件以上取得できることを確認（`LIMIT 1` / `COUNT` など）。
-   - StateDir（RocksDB）のディスク使用量が想定どおり縮小/安定していることを確認。
+3) Re‑warm and verify
+   - Watch observation events for `RUNNING` (e.g., `streamiz.state: running`).
+   - Use Pull or `ToListAsync` to read at least one record (`LIMIT 1` / `COUNT`) to re‑warm.
+   - Check local RocksDB (state dir) size drops to the expected range.
 
-参考（TABLE 例）
-- `bar_1m_live`（ライブ集約テーブル）
-- `*_1s_rows`（1 秒行リストの中間/補助テーブル）
-- `*_1s_rows_last`（最終行のスナップショット）
+Examples (TABLEs)
+- `bar_1m_live` (live aggregate table)
+- `*_1s_rows` (1‑second rows, intermediate/aux tables)
+- `*_1s_rows_last` (latest snapshot)
 
-## 検証チェックリスト
-- 対象トピック/テーブルが `RUNNING` に遷移。
-- Pull/API でデータが取得できる（1 件以上）。
-- StateDir（RocksDB）サイズがクリア後に適正化。
+## Verification Checklist
+- Target topics/tables move to `RUNNING`
+- Pull/API returns data (≥ 1 record)
+- StateDir (RocksDB) size reduced/healthy after clear
 
-## 影響と注意
-- 再ウォーム中は一時的に CPU/ディスク I/O が増え、Pull 応答が遅延する可能性があります。
-- クリアは影響が大きいため、最小限の起動コードで実行するか、メンテナンス時間帯に実施してください。
-- `rows_last` は派生テーブルのため、多くのケースで非対象のままで問題ありません。
+## Impact and Notes
+- Re‑warming may temporarily increase CPU/disk I/O and slow Pull responses.
+- Because clearing is impactful, run it with minimal startup code or during a maintenance window.
+- `rows_last` is derived; in many cases you can leave it out of scope.
 
-## 関連と例
-- 監視/観測イベント: [Observation-Events](Observation-Events)、[Operations-Startup-and-Monitoring](Operations-Startup-and-Monitoring)
-- Pull API の例（再ウォーム確認に有用）:
+## Related
+- Observation and operations: [Observation-Events](Observation-Events), [Operations-Startup-and-Monitoring (Index)](Operations-Startup-and-Monitoring-Index)
+- Pull API examples (useful for re‑warm checks):
 ```csharp
 var n = await ctx.PullCountAsync("bar_1m_live", "Broker='B1' AND Symbol='S1'");
 var rows = await ctx.PullRowsAsync("bar_1s_rows_last", "Broker='B1' AND Symbol='S1'", limit: 5);
 ```
 
-> 出典: `docs/usage/streamiz-clear.md`
+> Source: `docs/usage/streamiz-clear.md`
+
