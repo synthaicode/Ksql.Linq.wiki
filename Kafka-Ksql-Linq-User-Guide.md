@@ -1,25 +1,12 @@
-このガイドは「大きな視点 → 実装の細部」までを体系立てて解説します。まずは構成全体を掴み、その後に POCO/DSL、メッセージング、ビュー、運用（DLQ/監視）、そして appsettings.json の実践例（Tumbling などの特殊トピック設定を含む）を示します。
+This guide walks you from zero to a working setup with POCO/DSL, messaging, viewing, operations (DLQ/monitoring), and appsettings (including Tumbling topic settings).
 
 ---
 
-## 10,000 フィートの全体像
+## POCO and DSL (Basics)
 
-1) 共有 POCO を定義し、`KsqlContext` に `Entity<T>()` 登録
-2) Schema Registry にスキーマ登録（自動）/ ksqlDB に DDL 反映（自動）
-3) `AddAsync` で送信、`ForEachAsync` で受信（Push/Pull 併用）
-4) 永続ビューは `ToQuery` で宣言（KSQL に最適化）
-5) 失敗は DLQ を起点に調査（本体は DLQ ではなく“元トピック”で再取得）
-6) Tumbling/ライブ系はトピック構成・保持期間・RocksDB の状態量に注意
-
-関連ページ: [Overview](Overview), [Messaging-Model](Messaging-Model), [Tumbling（時間足）](Tumbling), [KSQL の API 対応](KSQL-API)
-
----
-
-## POCO と DSL（基礎）
-
-### エンティティと属性
-- `[KsqlTopic]`, `[KsqlTimestamp]`, `[KsqlTable]`, 必要に応じて `[KsqlKey]`, `[KsqlDecimal]`
-- 共有 POCO プロジェクトで定義し、各アプリは参照のみ（変更は集約リポジトリで）
+### Entities and attributes
+- `[KsqlTopic]`, `[KsqlTimestamp]`, `[KsqlTable]`, and where needed: `[KsqlKey]`, `[KsqlDecimal]`
+- Define POCOs in your project and keep application logic separate (immutability optional)
 
 ```csharp
 [KsqlTopic("basic-produce-consume")]
@@ -44,15 +31,32 @@ public class MyAppContext : KsqlContext
 }
 ```
 
-### ビュー DSL（`ToQuery`）
-`From/Join/Where/Select` を連鎖して永続ビュー（CSAS/CTAS 相当）を定義します。
+### View DSL (`ToQuery`)
+Express CSAS/CTAS queries with a LINQ projection:
+
+```csharp
+modelBuilder.Entity<OrderSummary>().ToQuery(q => q
+  .From<Order>()
+  .Join<Customer>((o, c) => o.CustomerId == c.Id)
+  .Where((o, c) => c.IsActive)
+  .Select((o, c) => new OrderSummary { OrderId = o.Id, CustomerName = c.Name }));
+```
+
+Tumbling + aggregation example:
+
+```csharp
+modelBuilder.Entity<HourlyCount>().ToQuery(q => q
+  .From<BasicMessage>()
+  .Tumbling(m => m.CreatedAt, new Windows { Hours = new[] { 1 } })
+  .GroupBy(m => m.CreatedAt.Hour)
+  .Select(g => new HourlyCount { Hour = g.Key, Count = g.Count() }));
+```
 
 ---
 
-## メッセージング（送受信）
+## Messaging (Produce/Consume)
 
-### 送信/受信の最小例
-
+### Minimal produce/consume
 ```csharp
 await ctx.BasicMessages.AddAsync(new BasicMessage
 {
@@ -68,7 +72,7 @@ await ctx.BasicMessages.ForEachAsync(async m =>
 });
 ```
 
-ヘッダ・メタの扱い、手動コミット（`autoCommit: false`）の切替も可能です。
+Header/metadata + manual commit (`autoCommit: false`):
 
 ```csharp
 var headers = new Dictionary<string, string> { ["source"] = "api" };
@@ -92,9 +96,9 @@ await ctx.BasicMessages.ForEachAsync(
 
 ---
 
-## ビュー/クエリ（ToQuery）
+## Viewing / Queries (`ToQuery`)
 
-永続ビューは `ToQuery` で宣言し、`From/Join/Where/Select` を組み立てます。
+Define views using `ToQuery`, and use `From/Join/Where/Select` idioms:
 
 ```csharp
 modelBuilder.Entity<OrderSummary>().ToQuery(q => q
@@ -104,7 +108,7 @@ modelBuilder.Entity<OrderSummary>().ToQuery(q => q
   .Select((o, c) => new OrderSummary { OrderId = o.Id, CustomerName = c.Name }));
 ```
 
-Tumbling + 集計の例:
+Tumbling with aggregation:
 
 ```csharp
 modelBuilder.Entity<HourlyCount>().ToQuery(q => q
@@ -116,10 +120,9 @@ modelBuilder.Entity<HourlyCount>().ToQuery(q => q
 
 ---
 
-## 失敗時の扱い（DLQ）
-
-- `.OnError(ErrorAction.DLQ)` で失敗を DLQ へ。`ctx.Dlq.ReadAsync/ForEachAsync` で確認。
-- 運用制約: DLQ にはデータ本体は入りません（要約/メタ情報）。本体は「元トピック」から抽出して再処理します。
+## DLQ and error handling
+- Use `.OnError(ErrorAction.DLQ)` to route failures to DLQ; verify via `ctx.Dlq.ReadAsync/ForEachAsync`
+- Note: DLQ stores raw payloads; for transactional/stateful cases, combine with topic design and retries
 
 ```csharp
 await ctx.BasicMessages
@@ -131,10 +134,10 @@ await ctx.Dlq.ForEachAsync(r => { Console.WriteLine(r.RawText); return Task.Comp
 
 ---
 
-## appsettings.json（実践）
+## appsettings.json
 
-### 最小構成
-少なくとも `BootstrapServers` / `SchemaRegistry.Url` / `KsqlDbUrl` を設定します。
+### Minimal
+Set at least `BootstrapServers` / `SchemaRegistry.Url` / `KsqlDbUrl`.
 
 ```json
 {
@@ -148,8 +151,8 @@ await ctx.Dlq.ForEachAsync(r => { Console.WriteLine(r.RawText); return Task.Comp
 }
 ```
 
-### トピックごとの上書き（Producer/Consumer/Creation）
-エンティティ/トピック単位でプロパティを上書きします。セクションは `KsqlDsl:Topics.<name>.*` を使用します。
+### Topic policies (Producer/Consumer/Creation)
+Use `KsqlDsl:Topics.<name>.*` to customize producers/consumers and topic creation.
 
 ```json
 {
@@ -165,10 +168,8 @@ await ctx.Dlq.ForEachAsync(r => { Console.WriteLine(r.RawText); return Task.Comp
 }
 ```
 
-### Tumbling を利用する場合の設定（重要）
-Tumbling/ライブ系はトピック構成が通常と異なります。ベース（確定値）とライブ（速報）、場合により 1 秒行の“行ストリーム”を分離します。
-
-例: 1 分足ベース `bar_1m`、ライブ `bar_1m_live` の併用（保持期間を分離）
+### Tumbling topic examples
+Base topics retain long history; live topics keep short windows.
 
 ```json
 {
@@ -196,24 +197,20 @@ Tumbling/ライブ系はトピック構成が通常と異なります。ベー�
 }
 ```
 
-- ベース（`bar_1m`）は長めに保持、ライブ（`bar_1m_live`）は短期保持で速報に特化。
-- 1 秒行（`<base>_1s_rows`）を併用する場合は短期保持で十分（検証/観測用途）。
-- RocksDB（内部ステート）サイズ増に注意。キー数/保持期間/同時ウィンドウ数で増減します（詳細は [Tumbling](Tumbling.md)）。
+- Base (`bar_1m`) retains; Live (`bar_1m_live`) is short‑retention for current windows
+- If using 1s rows (`<base>_1s_rows`), it is typically short‑retention (for check/monitoring)
+- Local state (RocksDB) is used for tables/time buckets; see [Tumbling](Tumbling.md)
 
-SASL_SSL や環境別設定の例は [Appsettings](Appsettings.md) を参照してください。
-
----
-
-## 運用・拡張
-
-- DI/Logging 連携、バリデーション/タイムアウトの調整、メトリクス/ヘルスチェックは既存の .NET 構成に統合可能です。
-- Schema Registry の互換性ポリシー（FORWARD/STRICT）を遵守し、変更は共有 POCO プロジェクトで管理します。
+For SASL_SSL and other advanced settings, see [Appsettings](Appsettings.md).
 
 ---
 
-## 参照・サンプル
+## Notes
+- DI/Logging, cancellation/timeouts, scaling, and health checks follow standard .NET practices
+- For Schema Registry compatibility (FORWARD/STRICT), manage changes via POCO definitions
 
-- 機能マップ: [KSQL の API 対応](KSQL-API.md)
-- 時間足/Tumbling: [Tumbling](Tumbling.md)
-- サンプル一覧: [Examples](Examples.md)
-- 設定リファレンス: [Configuration-Reference](Configuration-Reference.md), [Appsettings](Appsettings.md)
+## Next
+- API and capabilities: [KSQL-API](KSQL-API.md)
+- Tumbling basics: [Tumbling](Tumbling.md)
+- Examples: [Examples](Examples.md)
+- Configuration: [Configuration-Reference](Configuration-Reference.md), [Appsettings](Appsettings.md)

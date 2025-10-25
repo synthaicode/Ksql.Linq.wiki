@@ -1,14 +1,14 @@
-前提
+## Prerequisites
 - .NET 8 SDK
-- Kafka / Schema Registry / ksqlDB が起動済み
+- Kafka / Schema Registry / ksqlDB running
 
-処理の概要（何が起きるか）
-- 設定（BootstrapServers / SchemaRegistry.Url / KsqlDbUrl）を読み込み、`KsqlContext` を生成
-- `Entity<T>()` でエンティティを登録し、Avro スキーマを Schema Registry に登録
-- 必要な KSQL DDL を `CREATE / CREATE IF NOT EXISTS` で適用
-- `AddAsync` で送信、`ForEachAsync` で受信（Push）。失敗は `OnError`/DLQ 方針で処理
+## What you will do
+- Load configuration (BootstrapServers / SchemaRegistry.Url / KsqlDbUrl) and create `KsqlContext`
+- Register entities with `Entity<T>()` and register Avro schemas in Schema Registry
+- Apply required KSQL DDL via `CREATE / CREATE IF NOT EXISTS`
+- Produce with `AddAsync` and consume with `ForEachAsync` (Push)
 
-最小 appsettings.json
+## Minimal appsettings.json
 ```json
 {
   "KsqlDsl": {
@@ -21,7 +21,7 @@
 }
 ```
 
-最小コード（送信→受信）
+## Minimal code (produce/consume)
 ```csharp
 using Ksql.Linq;
 using Ksql.Linq.Core.Attributes;
@@ -45,12 +45,12 @@ await ctx.Hellos.AddAsync(new Hello { Id = 1, Text = "Hello Ksql.Linq" });
 await ctx.Hellos.ForEachAsync(m => { Console.WriteLine(m.Text); return Task.CompletedTask; });
 ```
 
-実行手順
-1) appsettings.json を配置
-2) 上記コードを `Program.cs` に配置
+## Run
+1) Save `appsettings.json`
+2) Put the code into `Program.cs`
 3) `dotnet run`
 
-次のステップ
-- 受信制御や DLQ の扱い: [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
-- 設定詳細: [Appsettings](Appsettings)
-- 概要と構成: [Overview](Overview)
+## Next steps
+- Error handling and DLQ: [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
+- Configuration details: [Appsettings](Appsettings)
+- Overview and concepts: [Overview](Overview)

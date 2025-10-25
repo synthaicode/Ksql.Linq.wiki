@@ -1,16 +1,12 @@
-Ksql.Linq Wiki へようこそ
+Welcome to the Ksql.Linq Wiki
 
-Ksql.Linq は、**「データストリームを .NET の文脈で自然に扱う」**ことを目的として開発された OSS です。
-Kafka/ksqlDB の宣言的なクエリ操作を C# の LINQ スタイルで記述できるようにし、開発者が既存のオブジェクトモデル（POCO）とストリーム処理を一貫した型安全設計のもとで統合できます。
+Ksql.Linq is an open‑source, LINQ‑first data streaming library for .NET. It lets you express ksqlDB/Kafka concepts using familiar C# types and a LINQ‑style DSL, so you can model with POCOs and build streams/tables and views with strong typing end‑to‑end.
 
-このライブラリは、ksqlDB の SQL 構文を LINQ 構文へ写像することで、スキーマ定義・ビュー生成（CSAS/CTAS）・ウィンドウ集計・DLQ 処理などを C# コード内で表現可能にします。
-Avro/Schema Registry を基盤としたスキーマ運用と、メッセージング／再試行／DLQ モデルを備え、Kafka 開発におけるスキーマ管理・再現性・安全性を高い次元で両立します。
+What you can do with Ksql.Linq
+- Define entities with POCOs and attributes, then generate/apply KSQL DDL (CSAS/CTAS)
+- Produce/consume with simple APIs: `AddAsync` and `ForEachAsync`
+- Build views with `ToQuery` (LINQ → KSQL), then run as CSAS/CTAS
+- Use Tumbling time windows with live/base/1s rows and local state (RocksDB)
+- Integrate with Avro + Schema Registry, DLQ, and operational monitoring
 
-このOSSの特徴
-- Avro 形式と Schema Registry による型安全なスキーマ運用
-- LINQ ベースの DSL で変換処理・ビュー（CSAS/CTAS）を宣言的に記述
-- POCO ベースでの送受信（AddAsync/ForEachAsync）の統一 API
-- CTAS/CSAS による永続ビュー定義（ToQuery）と Push/Pull の併用
-- Tumbling（時間足）サポートと ライブ/ベース/1s 行の運用規約
-
-左のサイドバーから各ページへ移動してください。
+Use the sidebar to navigate the guide, concepts, operations, and reference sections.

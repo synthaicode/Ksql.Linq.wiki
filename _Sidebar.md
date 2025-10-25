@@ -1,18 +1,18 @@
-**Guide（導入）**
+**Guide**
 - [Home](Home)
 - [Overview](Overview)
 - [Quick Start](Quick-Start)
 - [API-Workflow](API-Workflow)
 - [Ksql.Linq User Guide](Kafka-Ksql-Linq-User-Guide)
 
-**Core Concepts（基本概念）**
+**Core Concepts**
 - [Messaging-Model](Messaging-Model)
 - [POCO-Attributes](POCO-Attributes)
 - [Streams-and-Tables](Streams-and-Tables)
 - [KSQL-API](KSQL-API)
 - [Consumption-Rules](Consumption-Rules)
 
-**Tumbling（ウィンドウ集計）**
+**Tumbling**
 - [Tumbling-Overview](Tumbling-Overview)
 - [Tumbling-Definition](Tumbling-Definition)
 - [Tumbling-Consumption](Tumbling-Consumption)
@@ -21,7 +21,7 @@
 - [Tumbling-Schedule-Last](Tumbling-Schedule-Last)
 - [Tumbling-Migration](Tumbling-Migration)
 
-**Operations（運用・手順）**
+**Operations**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - [Operations-Startup-and-Monitoring (Index)](Operations-Startup-and-Monitoring-Index)
 - [Operations-Startup](Operations-Startup)
