@@ -1,21 +1,23 @@
-## 概要 — Stream / Table の役割
+## Summary — Streams and Tables
 
-Ksql.Linq では POCO に `[KsqlTable]` 属性を付与することで、Kafka Stream（逐次イベント）または Kafka Table（最新状態）として扱うことができます。
+With Ksql.Linq, you model data as POCOs and map them to ksqlDB Streams or Tables. Use `[KsqlTable]` to indicate a TABLE; otherwise entities are mapped as STREAM by default.
 
-- Stream: イベント単位で処理（リアルタイム分析・ストリーム連鎖）
-- Table: 最新状態を保持（変更履歴は RocksDB にマテリアライズ）
+- Stream: append‑only event log; records are immutable and ordered
+- Table: materialized latest state; updates over keys backed by local RocksDB
 
-要点: Stream は「時系列」、Table は「状態」。Ksql.Linq は両者を型安全に表現します。
+Rule of thumb: streams are “events,” tables are “state.” Ksql.Linq lets you work in strongly‑typed C# while it handles KSQL generation and runtime integration.
 
-### 位置づけ（なぜ必要か）
-POCO クラスの定義だけで Stream/Table を区別できます。Stream → Table の変換（集約／更新）も LINQ で表現可能です。本ページは「使い分け」と「ビュー定義（ToQuery）」を中心に解説します。全体像は [Overview](Overview) を参照してください。
+### Declaring entities
+Annotate your POCO classes and register them in the model. You can steer whether an entity is a Stream or a Table via attributes and model configuration. Views are declared with LINQ via `ToQuery` and compiled to CSAS/CTAS.
 
-## 基本構文と定義
+See also the high‑level flow in [Overview](Overview).
+
+## SQL forms
 - Stream: `CREATE STREAM ...`
 - Table: `CREATE TABLE ...`
-- View（ToQuery）: `CREATE STREAM/TABLE AS SELECT ...`
+- View (ToQuery): `CREATE STREAM/TABLE AS SELECT ...`
 
-コード例（POCOベース）
+Code (POCO)
 ```csharp
 [KsqlTable("account_balance")]
 public class AccountBalance
@@ -25,34 +27,31 @@ public class AccountBalance
 }
 ```
 
-## ビュー定義（ToQuery）
+## View DSL (`ToQuery`)
 ```csharp
 context.AccountBalance
     .ToQuery(q => from a in q
                   where a.Balance > 0
                   select new { a.AccountId, a.Balance });
 ```
-ToQuery は LINQ 式を KSQL に変換します。Join／GroupBy／Windowing をサポートし、定義は CSAS/CTAS として発行されます。
+`ToQuery` turns LINQ into KSQL. Joins, GroupBy, and windowing are supported and emitted as CSAS/CTAS.
 
-## 時間窓と命名（詳細は [Tumbling](Tumbling)）
-時間窓の集計や運用は Tumbling で詳説します。ここでは命名の要点のみを示します。
-- 1秒ストリーム: `<base>_1s_rows`
-- ライブストリーム: `<base>_1m_live`, `<base>_5m_live`
-- ベース識別子: `<base>`（派生元）
+## Windowed design (see [Tumbling](Tumbling))
+Windowed aggregation is typically expressed with Tumbling windows. The common pieces are:
+- 1‑second rows: `<base>_1s_rows`
+- Live tables: `<base>_1m_live`, `<base>_5m_live`
+- Base (historical) topics: `<base>` (compacted/retained)
 
-ヒント: ライブ層（`_live`）は `_rows` 層の派生で、RocksDB マテリアライズ後の安定化済みデータとして扱います。
+Hint: live (`_live`) plus `_rows` form the hot layer, while RocksDB materializes queryable state.
 
-## 運用と参照
+## Related
 - [Operations-Startup](Operations-Startup)
 - [Ddl-Topic-Policy](Ddl-Topic-Policy)
 - [Tumbling](Tumbling)
 - [Appsettings](Appsettings)
 
-## サンプルコード
-- フィルタ（LINQ）: `/examples/query-filter/Program.cs`
-- ビュー定義（ToQuery）: `/examples/view-toquery/Program.cs`（補足：DEPRECATED.md）
-- ウィンドウ集約: `/examples/windowing/README.md`
-- ライブ層消費: `/examples/bar-1m-live-consumer/Program.cs`
-
-
-
+## Sample code
+- Filter (LINQ): `/examples/query-filter/Program.cs`
+- View via `ToQuery`: `/examples/view-toquery/Program.cs` (see also DEPRECATED.md)
+- Windowing examples: `/examples/windowing/README.md`
+- Live consumer: `/examples/bar-1m-live-consumer/Program.cs`
