@@ -24,6 +24,7 @@
   - 差し替え: `KsqlContextBuilder.WithRowMonitorCoordinator(...)` で独自 Coordinator を注入可能。
   - 監視イベントは `RowMonitorEvent`（内部 IF）で購読し、lag/滞留・グレース遅延などを把握。
   - 参照: diff_ksqlcontext_refactor_20251020.md / diff_ksqlcontext_refactor_20251021.md
+  - イベント一覧と実用例: [Operations-Startup-and-Monitoring](Operations-Startup-and-Monitoring) の「ランタイムイベント」を参照。
 
 ## Hub 内包と遅延（lag）観測
 - Observation は Hub（行ストリームの橋渡し）機能を内包。コンシューマ lag を観測し、CPU/メモリ/レプリカ数の配分判断に活用できる。

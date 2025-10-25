@@ -68,6 +68,32 @@ using var sub = ctx.SubscribeRowsMonitor("<base>_1s_rows", async evt =>
 - 差し替え: `KsqlContextBuilder.WithRowMonitorCoordinator(...)` で独自 Coordinator を注入可能
 - 関連 diff: `diff_ksqlcontext_refactor_20251020.md`, `diff_ksqlcontext_refactor_20251021.md`
 
+## ランタイムイベント（統合）
+- 目的: 起動・安定化・監視に関わるイベント（Streamiz、Hub/rows_last、DDL/CTAS、Schema Registry、TimeBucket 読み取り、DLQ など）を統一フォーマットで観測する。
+- セットアップ（最小）
+```csharp
+using Ksql.Linq.Events;
+RuntimeEventBus.SetSink(new ConsoleSink());
+public sealed class ConsoleSink : IRuntimeEventSink
+{
+  public Task PublishAsync(RuntimeEvent e, CancellationToken ct = default)
+    => Console.Out.WriteLineAsync($"[{e.TimestampUtc:O}] {e.Name}:{e.Phase} entity={e.Entity} topic={e.Topic} app={e.AppId} state={e.State} ok={e.Success} msg={e.Message}");
+}
+```
+- 代表イベント
+  - `streamiz.state {running|error|not_running}` / `streamiz.wait {timeout}`
+  - `hub.consumer.leader {elected|lost}`
+  - `rows_last.ready {exists|done|fail}`（`*_1s_rows_last` の CTAS/存在）
+  - `ddl.simple.{retry|fail}`（単純 CREATE のリトライ/失敗）
+  - `query.run {start|done|timeout}`（CTAS/CSAS の実行）
+  - `schema.register {done|fail}`（SR 登録）
+  - `timebucket.read {fallback|timeout}`（キャッシュ失敗による Pull など）
+  - `dlq.enqueue {handler_error|enumerator_error}`
+- パターン
+  - rows_last の ready 待ち → ライブ購読へ移行
+  - Streamiz RUNNING の確認 → StateStore 参照開始
+- フィールド要約: `Name`, `Phase`, `Entity/Topic/Timeframe/Role`, `SqlPreview/QueryId`, `AppId/State`, `Success/Message/Exception`, `TimestampUtc`
+
 ## DDL のみ確認（Schema Registry なし）
 目的: スキーマ登録を行わず、DDL（KSQL）だけを確認/検証したい場合の選択肢。
 
