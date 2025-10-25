@@ -48,7 +48,7 @@ public class BasicMessage
 
 ## 型マッピング（要点）
 - 代表例: `int → INTEGER`, `long → BIGINT`, `bool → BOOLEAN`, `string → VARCHAR`, `byte[] → BYTES`, `DateTime/DateTimeOffset(UTC) → TIMESTAMP`, `decimal(p,s) → DECIMAL(p,s)`。
-- 詳細表は [KSQL-API](KSQL-API) とリポジトリの `docs/ksql-function-type-mapping.md` を参照。
+- 詳細表は [KSQL-API](KSQL-API) とリポジトリの `KSQL-API` を参照。
 
 ## Key/Value と POCO の関係
 - 既定: DTO のプロパティ宣言順から Key を導出（複合キー）。必要なら `[KsqlKey(order)]` で明示。
@@ -82,5 +82,6 @@ public class BasicMessage
 ## サンプル / 関連
 - サンプル: `/examples\schema-attributes\Program.cs`, `...\basic-produce-consume\Program.cs`
 - 関連: [POCO-Attributes](POCO-Attributes), [Messaging-Model](Messaging-Model), [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling), [KSQL-API](KSQL-API), [Appsettings](Appsettings)
+
 
 

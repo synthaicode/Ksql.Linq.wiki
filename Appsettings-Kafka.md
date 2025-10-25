@@ -88,7 +88,7 @@
 - `DlqTopicName` と `DlqOptions.*`: DLQ（死活行き）トピック設定。
 - `Entities`（ローカルキャッシュ）: 必要時のみ。不要なら設定不要。
 
-いずれもキーは `docs/configuration_reference.md` のクラス定義と1対1で対応しています。
+いずれもキーは `Configuration-Reference` のクラス定義と1対1で対応しています。
 
 ---
 
@@ -164,3 +164,4 @@
 - Kafka の保持は `Creation.Configs.retention.ms`（Kafka設定）で管理します。必要に応じて `cleanup.policy` も設定してください。
 - ksqlDB DDL 側にも `RETENTION_MS` が入るケースがあります（行ストリームの既定は7日）。Kafkaトピック側の保持は上記 `Configs.retention.ms` で統制可能です。
 - `.pub`/`.int` は公開/内部の役割を示すサフィックスで、構造（パーティション/レプリカ/Configs）はベース名の `Creation` に従います。
+

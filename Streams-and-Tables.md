@@ -27,8 +27,8 @@
 - ベース: `<base>_1m` のように長めに保持し、ライブはそこから派生させる。
 
 ### 参照・関連
-- 初期操作: `docs/wiki/ksql-first-operations.md`
-- DDL/トピック方針: `docs/wiki/ddl-topic-policy.md`
+- 初期操作: `Ksql-First-Operations`
+- DDL/トピック方針: `Ddl-Topic-Policy`
 
 **サンプル参照（ローカルパス）**
 - フィルタ例（LINQ）: `/examples\query-filter\Program.cs`
@@ -39,4 +39,5 @@
 **関連**
 - Table の保存先指定（RocksDB）: [Appsettings](Appsettings)
 - 時間足/Tumbling の設計: [Tumbling](Tumbling)
+
 

@@ -64,10 +64,10 @@ Layer-specific structure and key classes are documented under `docs/namespaces/`
 ---
 
 ### 🔁 Related documents
-- `docs_configuration_reference.md`: appsettings ↔ DSL mapping
-- `docs_advanced_rules.md`: operational constraints and design rationale
+- `Configuration-Reference`: appsettings ↔ DSL mapping
+- `Ops-Cautions-Summary`: operational constraints and design rationale
 - `dev_guide.md`: implementation rules for extending the DSL or adding features
-- `docs/namespaces/*.md`: responsibilities and extension points per namespace
+- `Reference`: responsibilities and extension points per namespace
 
 This overview supports structural understanding and acts as the starting index when extending the system. Diagrams and dependency maps will be added separately.
 
@@ -102,8 +102,9 @@ Prepared by Hiromu / Reviewed by Kyōka & Kusunoki
 
 ### Related documents
 - [getting-started.md](./getting-started.md)
-- [docs_advanced_rules.md](./docs_advanced_rules.md)
+- [Ops-Cautions-Summary](./Ops-Cautions-Summary)
 - [Story: From Set<T>() to Messaging](./architecture/entityset_to_messaging_story.md)
 - [Key-Value Flow Architecture (POCO ↔ Kafka)](./architecture/key_value_flow.md)
 - [Query → KsqlContext → Mapping/Serialization Flow](./architecture/query_ksql_mapping_flow.md)
 - [Query to AddAsync Flow Sample](./architecture/query_to_addasync_sample.md)
+

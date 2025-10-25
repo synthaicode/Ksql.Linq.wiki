@@ -10,7 +10,7 @@
 - 対応サンプル
 - 関連
 
-- 本ページは、Kafka.Ksql.Linq の DSL から生成される KSQL（ksqlDB）の主要機能と対応状況をまとめたものです。詳細な関数/型は `docs/ksql-function-type-mapping.md` を参照してください。
+- 本ページは、Kafka.Ksql.Linq の DSL から生成される KSQL（ksqlDB）の主要機能と対応状況をまとめたものです。詳細な関数/型は `KSQL-API` を参照してください。
 
 **DDL（作成/安定運用/破棄）**
 - `CREATE STREAM ...` / `CREATE TABLE ...`
@@ -39,7 +39,7 @@
 - JSON: `JSON_EXTRACT_STRING/JSON_RECORDS/JSON_ARRAY_LENGTH/JSON_KEYS`
 - 条件/変換: `CASE/COALESCE/IFNULL/CAST`
 - 型対応（Avro/ksqlDB）: `INTEGER/BIGINT/BOOLEAN/DECIMAL/DOUBLE/VARCHAR/BYTES/TIMESTAMP/DATE/TIME` ほか
-- 参照: `docs/ksql-function-type-mapping.md`
+- 参照: `KSQL-API`
 
 **制約/注意事項（代表）**
 - DECIMAL の `precision/scale` はスキーマと一致させる（Schema Registry 互換性）
@@ -61,4 +61,5 @@
 **関連**
 - 全体図/流れ: [Overview](Overview), [Sequence-and-Observation](Sequence-and-Observation)
 - ビュー定義と時間足: [Streams-and-Tables](Streams-and-Tables), [Tumbling](Tumbling)
+
 

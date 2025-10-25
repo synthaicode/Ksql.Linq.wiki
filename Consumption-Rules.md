@@ -33,8 +33,8 @@
 - 長時間ハンドラはタイムアウトを設けるか、段階的にコミットする。
 
 ### 参照・サンプル
-- ユーザーガイド: `docs/kafka_ksql_linq_user_guide.md`
-- 設定詳細: `docs/configuration_reference.md`
+- ユーザーガイド: `Kafka-Ksql-Linq-User-Guide`
+- 設定詳細: `Configuration-Reference`
 
 **関連**
 - 設定（GroupId/AutoOffsetReset）: [Appsettings](Appsettings)
@@ -50,4 +50,5 @@
 - autoCommit: 既定は `true`。手動制御が必要な場合は `autoCommit: false` を指定し、処理境界で `Commit(...)` を呼び出す。
 - リトライ: 既定では自動リトライなし。`.WithRetry(...)`/`.WithRetryWhen(...)` を明示して適用。
 - タイムアウト: 既定値は環境に依存するため、必要に応じて `timeout:` パラメータや `CancellationToken` を明示して制御することを推奨。
+
 

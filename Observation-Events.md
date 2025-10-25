@@ -6,7 +6,7 @@
 - ライブ公開（`*_live` TABLE）は最終出力。利用者はここを監視する。
 
 最小コード例（1m Live 監視）
-- `docs/wiki/bar-1m-live-consume.md` を参照（POCO定義、ForEachAsync、WaitForEntityReadyAsync）。
+- `Tumbling` を参照（POCO定義、ForEachAsync、WaitForEntityReadyAsync）。
 
 rows_last の使いどころ
 - 起動時 Fill の基準（最新バケット取得/存在判定）。
@@ -18,7 +18,8 @@ rows_last の使いどころ
 - 起動/停止: `IRowMonitorCoordinator` が担い、アプリの生存期間に追随。
 
 関連ドキュメント
-- `docs/guides/rows_last_usage.md`
-- `docs/diff_log/diff_1s_hub_dependency_20250914.md`
-- `docs/diff_log/diff_rows_last_ctas_20251017.md`
+- `Observation-Events`
+- `Ops-Cautions-Summary`
+- `Ddl-Topic-Policy`
+
 

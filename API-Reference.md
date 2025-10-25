@@ -191,7 +191,7 @@ Summary: `ToQuery` produces CSAS/CTAS-style KSQL.
 - `[KsqlDecimal(precision, scale)]`: specifies precision and scale for decimals.
   - Parameters: `precision` total digits, `scale` fraction digits.
   - Example: `[KsqlDecimal(18, 4)]`
-  - See also: `docs/constraints_decimal.md` for constraints when using decimal in windowed aggregations (Schema Registry compatibility, SerDes, and testing notes).
+  - See also: [Constraints-Decimal](Constraints-Decimal) for constraints when using decimal in windowed aggregations (Schema Registry compatibility, SerDes, and testing notes).
 - `[KsqlKey(order)]`: sets order in composite keys.
   - Parameter: `order` integer ≥ 0; smaller numbers come first.
   - Example: `Broker` as 0, `Symbol` as 1.

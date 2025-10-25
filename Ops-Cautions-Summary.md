@@ -31,7 +31,7 @@
   - 起動直後は伝播待ち（Wait/Probe）を挟む。rows_last/ライブの 5 コマンドで確認（SHOW/DESCRIBE/SELECT ... EMIT CHANGES）。
   - “頭から読む”検証用グループを別に用意（AutoOffsetReset=Earliest）。
 
-補足：本まとめは `docs/diff_log/` の変更履歴から再編集した要点です。詳細の背景や議論は各 diff_* ドキュメントを参照してください。
+補足：本まとめは `(diff logs summarized)` の変更履歴から再編集した要点です。詳細の背景や議論は各 diff_* ドキュメントを参照してください。
 
 ---
 
@@ -60,3 +60,4 @@ kafka-consumer-groups.sh \
 - [Sequence-and-Observation](Sequence-and-Observation)
 - [Tumbling](Tumbling)
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
+

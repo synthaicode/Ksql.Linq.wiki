@@ -145,8 +145,8 @@ await ctx.Orders.ForEachAsync(async (o, h, meta) =>
 - 冪等な外部更新（upsert/重複ガード）を徹底する。キー設計と idempotency キーの付与を推奨（`cid` ヘッダ等）。
 
 **参考**
-- API 概要/例外処理: `docs/api_reference.md`
-- 詳細設定: `docs/configuration_reference.md`
+- API 概要/例外処理: `API-Reference`
+- 詳細設定: `Configuration-Reference`
 ## 概要
 - AddAsync/ForEachAsync による送受信を統一し、OnError と DLQ で安全に運用します。
 - GroupId/AutoOffsetReset の使い分けと、手動コミット/リトライ/再処理（元トピック参照）が要点です。
@@ -163,4 +163,5 @@ await ctx.Orders.ForEachAsync(async (o, h, meta) =>
 - 関連
 
 ## クイックスタート（送信と受信）
+
 

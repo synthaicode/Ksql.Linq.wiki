@@ -39,8 +39,8 @@ public class BasicMessage
 ```
 
 ### 参照・関連
-- POCO/Key/Value ポリシー: `docs/architecture_overview.md`
-- 入門とサンプル: `docs/kafka_ksql_linq_user_guide.md`
+- POCO/Key/Value ポリシー: `Architecture-Overview`
+- 入門とサンプル: `Kafka-Ksql-Linq-User-Guide`
 
 **関連**
 - 送受信の詳細: [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
@@ -56,4 +56,5 @@ public class BasicMessage
 - 属性指定の実例: `/examples\schema-attributes\Program.cs`
 - ヘッダ/メタの扱い: `/examples\headers-meta\Program.cs`
 - 最小の送受信（POCO 利用）: `/examples\basic-produce-consume\Program.cs`
+
 
