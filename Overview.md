@@ -2,7 +2,7 @@
 - Ksql.Linq provides a LINQ-based DSL for Kafka/Schema Registry/ksqlDB that lets you describe POCO models, create Streams/Tables, and generate and execute KSQL DDL/queries.
 
 ## Core Flow
-- Register entities (`Entity<T>()` or `Set<T>()`)
+- Register entities (`Entity<T>()` or `EventSet<T>()`)
 - Generate/apply KSQL DDL (`CREATE` / `CREATE IF NOT EXISTS`)
 - Register schemas in Schema Registry (Avro)
 - Operator concerns (query lifecycle, topic layout)
