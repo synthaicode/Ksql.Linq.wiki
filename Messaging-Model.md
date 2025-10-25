@@ -7,12 +7,6 @@ Ksql.Linq は POCO クラスを Kafka の Key/Value メッセージへ自動変�
 
 目的: アプリコードからトピック構造を切り離し、型安全なメッセージ送受信を実現する。
 
-### 位置づけ（どこで使うのか）
-アプリケーションは POCO を使ってデータを表現し、そのまま ksqlDB や Kafka に投入します。本章は次の2点に焦点を当てます。
-- 送受信の抽象化: DTO とトピックを自動的に対応づける
-- 一貫したスキーマ管理: POCO 属性に基づき Schema Registry と整合性を保つ
-
-（全体構造は [Overview](Overview) や [Sequence-and-Observation](Sequence-and-Observation) を参照）
 
 ### 設計方針（要点）
 - POCOによる表現: ビジネス的なデータ構造を純粋な DTO として表現する
@@ -40,7 +34,7 @@ public class BasicMessage
 ```
 
 ### 運用設計のポイント
-- POCOを共有する理由: スキーマの更新や再デプロイ時に送受信両側の整合性を保証するため。コード生成や DDL 変更、テストデータ更新を共通化し、スキーマ破壊を防ぐ。POCO を Schema Registry や DDL 更新の基点として扱う。
+- POCOを共有する理由: スキーマの更新や再デプロイ時に送受信両側の整合性を保証するため。コード生成や DDL 変更、テストデータ更新を共通化し、スキーマ破壊を防ぐ。POCO を Schema Registry や DDL 更新の基点として扱う。また、大規模な Fluent API によるマッピング層は設けず、LINQ 自体を DSL として使う方針（規約＋最小限の属性＋設定）で二重定義を避ける。これにより、単一の真実（POCO/共有契約）に集約され、保守性と再現性が向上する。
 - チーム運用ルール: POCO は SemVer でバージョン管理し、後方互換性（Backward Compatibility）を原則とする。変更時には DTO 構造変更・スキーマ更新・影響範囲を明示。共有 POCO プロジェクト（例: Common.Contracts）を利用して送受信間の統一を図る。
 
 ### 関連ドキュメント
@@ -53,4 +47,3 @@ public class BasicMessage
 - 属性指定の例: `/examples/schema-attributes/Program.cs`
 - ヘッダ付き送信: `/examples/headers-meta/Program.cs`
 - POCO利用送受信: `/examples/basic-produce-consume/Program.cs`
-
