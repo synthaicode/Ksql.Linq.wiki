@@ -1,26 +1,26 @@
-## 概要 — Kafka Messaging と POCO の関係
+## Summary — Mapping POCOs to Kafka messages
 
-Ksql.Linq は POCO クラスを Kafka の Key/Value メッセージへ自動変換し、シリアライズ／デシリアライズを統一的に管理します。
+Ksql.Linq maps your POCO classes to Kafka key/value messages and handles serialization (Avro) and deserialization for you.
 
-- 送信側: POCO → Avro → Kafka
-- 受信側: Kafka → Avro → POCO
+- Produce: POCO → Avro → Kafka
+- Consume: Kafka → Avro → POCO
 
-目的: アプリコードからトピック構造を切り離し、型安全なメッセージ送受信を実現する。
+Goal: let you design topics and messages at the application level, while keeping message I/O strongly typed and predictable.
 
+### Concepts
+- Shape with POCOs: express business data as simple DTOs
+- Keys: choose stable key properties on your DTO for partitioning and compaction
+- I/O: write/read DTOs as Kafka key/value; the framework performs (de)serialization
+- Schema: Avro schemas for key/value are generated/registered and kept in sync
 
-### 設計方針（要点）
-- POCOによる表現: ビジネス的なデータ構造を純粋な DTO として表現する
-- Keyの定義: DTO のプロパティ属性で一意性を指定し、Kafka のキー整合性を確保
-- 送受信ルール: DTO → Key/Value で送信し、受信時は Key/Value → DTO へ復元
-- 整合性保証: Key/Value 構造と Avro スキーマの整合をビルド時に検証
+### POCO attributes
+- `[KsqlTopic]`: bind a POCO to a Kafka topic name
+- `[KsqlKey]`: mark one or more properties as the message key
+- `[KsqlTimestamp]`: designate the event time (used by Avro/ksqlDB)
+- `[KsqlTable]`: mark entities that are materialized as TABLEs (default is STREAM)
+- `[KsqlDecimal]`: opt‑in decimal support mapped to Avro logical type
 
-### POCO 属性（抜粋）
-- `[KsqlTopic]`: Kafka トピック名を指定
-- `[KsqlKey]`: メッセージの Key 列を指定
-- `[KsqlTimestamp]`: イベント時刻列を指定（Avro/ksqlDB 互換）
-- `[KsqlTable]`: 対応するテーブル（デフォルトはストリーム）
-
-### コード例
+### Example
 ```csharp
 using Ksql.Linq.Core.Attributes;
 
@@ -33,17 +33,19 @@ public class BasicMessage
 }
 ```
 
-### 運用設計のポイント
-- POCOを共有する理由: スキーマの更新や再デプロイ時に送受信両側の整合性を保証するため。コード生成や DDL 変更、テストデータ更新を共通化し、スキーマ破壊を防ぐ。POCO を Schema Registry や DDL 更新の基点として扱う。また、大規模な Fluent API によるマッピング層は設けず、LINQ 自体を DSL として使う方針（規約＋最小限の属性＋設定）で二重定義を避ける。これにより、単一の真実（POCO/共有契約）に集約され、保守性と再現性が向上する。
-- チーム運用ルール: POCO は SemVer でバージョン管理し、後方互換性（Backward Compatibility）を原則とする。変更時には DTO 構造変更・スキーマ更新・影響範囲を明示。共有 POCO プロジェクト（例: Common.Contracts）を利用して送受信間の統一を図る。
+### Design notes
+- Keep DTOs stable: manage schema evolution deliberately (prefer additive changes)
+- Keys and partitions: use keys that match your access patterns; avoid null keys when compaction is required
+- Separation of concerns: keep POCOs in a shared contracts project if multiple apps produce/consume them
+- Schema governance: coordinate POCO changes with Schema Registry compatibility modes and KSQL DDL
 
-### 関連ドキュメント
-- [Architecture-Overview](Architecture-Overview) — POCO/KeyValue 設計ポリシー
-- [Kafka-Ksql-Linq-User-Guide](Kafka-Ksql-Linq-User-Guide) — 入門チュートリアル
-- [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ) — メッセージ送受信と DLQ 運用
-- [Appsettings](Appsettings) — Producer/Consumer 設定
+### Related
+- [Architecture-Overview](Architecture-Overview)
+- [Kafka-Ksql-Linq-User-Guide](Kafka-Ksql-Linq-User-Guide)
+- [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
+- [Appsettings](Appsettings)
 
-### サンプルコード
-- 属性指定の例: `/examples/schema-attributes/Program.cs`
-- ヘッダ付き送信: `/examples/headers-meta/Program.cs`
-- POCO利用送受信: `/examples/basic-produce-consume/Program.cs`
+### Sample code
+- Attribute examples: `/examples/schema-attributes/Program.cs`
+- Headers and metadata: `/examples/headers-meta/Program.cs`
+- Basic produce/consume: `/examples/basic-produce-consume/Program.cs`

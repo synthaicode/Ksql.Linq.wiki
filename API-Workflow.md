@@ -1,6 +1,6 @@
-目的: 最小のコードで実装の流れを把握するためのチュートリアル（Build → Register → Send/Receive → View → DLQ）。詳細な API は API-Reference を参照してください。
+Purpose: A concise checklist for getting started from code: Build → Register → Send/Receive → View → DLQ. For detailed APIs, see API-Reference.
 
-## 1) コンテキストの構築（設定から開始）
+## 1) Build the context (load configuration)
 ```csharp
 var configuration = new ConfigurationBuilder()
   .AddJsonFile("appsettings.json").Build();
@@ -12,7 +12,7 @@ var ctx = KsqlContextBuilder.Create()
   .BuildContext<MyAppContext>();
 ```
 
-## 2) エンティティの登録（使う型を選ぶ）
+## 2) Register entities (model)
 ```csharp
 [KsqlTopic("basic-produce-consume")]
 public class BasicMessage
@@ -26,7 +26,7 @@ protected override void OnModelCreating(IModelBuilder b)
   => b.Entity<BasicMessage>();
 ```
 
-## 3) 送受信（Send & Receive）
+## 3) Produce and consume
 ```csharp
 await ctx.Set<BasicMessage>().AddAsync(new BasicMessage
 {
@@ -42,7 +42,7 @@ await ctx.Set<BasicMessage>().ForEachAsync(m =>
 });
 ```
 
-## 4) ビュー定義（ToQuery）
+## 4) Define a view (`ToQuery`)
 ```csharp
 modelBuilder.Entity<OrderSummary>().ToQuery(q => q
   .From<Order>()
@@ -51,7 +51,7 @@ modelBuilder.Entity<OrderSummary>().ToQuery(q => q
   .Select((o, c) => new OrderSummary { OrderId = o.Id, CustomerName = c.Name }));
 ```
 
-## 5) DLQ の確認（失敗レコード）
+## 5) Check DLQ (read failures)
 ```csharp
 await foreach (var rec in ctx.Dlq.ReadAsync())
 {
@@ -59,5 +59,4 @@ await foreach (var rec in ctx.Dlq.ReadAsync())
 }
 ```
 
-関連: 詳細な API は [API-Reference](API-Reference)、設定は [Appsettings](Appsettings)、送受信の補足は [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
-
+See also: [API-Reference](API-Reference), [Appsettings](Appsettings), [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
