@@ -1,51 +1,58 @@
-## 概要（関数サポート網羅と方針）
+## Function Support (C# to ksqlDB)
 
-## 凡例
-- Syntax = EXPLAIN で KSQL が受理（`physicalTests/KsqlSyntax/KsqlSyntaxTests.cs`）
-- Physical = TimeBucket ベースの物理スモークに移行（段階実施）
-- Unsupported = 当面サポート外（Registry/Translator から除外）
+This page lists the C# methods and properties that the LINQ-to-ksql translator maps to ksqlDB functions. Only query-usable mappings are included.
 
 ## String
-- OK（Syntax）: `SUBSTRING`, `REPLACE`, `CONCAT`, `INSTR`, `TRIM`, `SPLIT`, `LPAD`, `RPAD`
-- Unsupported: `ToUpper`, `ToLower`（対象 KSQL に `UPPER`/`LOWER` 不在）
-- Physical（段階移行）: `SUBSTRING（BrokerHead）`, `REPLACE/CONCAT/INSTR/TRIM/LPAD/RPAD`（スカラー断定へ順次追加）
 
-## Math / 数値
-- OK（Syntax）: `ROUND(x[,p])`, `FLOOR`, `CEIL`, `ABS`, `LOG`, `LOG10`, `EXP`, `POWER`, `SQRT`
-- Physical（段階移行）: `ROUND(AVG,1)` から開始し順次追加
+| C# | ksqlDB | Notes |
+| --- | --- | --- |
+| `s.Substring(start, length)` | `SUBSTRING(s, start, length)` | |
+| `s.Replace(oldValue, newValue)` | `REPLACE(s, oldValue, newValue)` | |
+| `string.Concat(a, b, ...)` | `CONCAT(a, b, ...)` | |
+| `s.IndexOf(sub)` | `INSTR(s, sub)` | |
+| `s.Trim()` | `TRIM(s)` | |
+| `s.Split(delim)` | `SPLIT(s, delim)` | |
+| `s.PadLeft(len, pad)` | `LPAD(s, len, pad)` | |
+| `s.PadRight(len, pad)` | `RPAD(s, len, pad)` | |
+| `s.ToUpper()` | `UPPER(s)` | |
+| `s.ToLower()` | `LOWER(s)` | |
+| `Left(s, n)` | `SUBSTRING(s, 1, n)` | helper |
+| `Right(s, n)` | `SUBSTRING(s, LEN(s)-n+1, n)` | helper; implementation clamps lower bound to 1 |
 
-## Date / 時刻
-- OK/要再確認（Syntax）: `EXTRACT(MONTH|DAY|HOUR|MINUTE ... FROM ROWTIME)` は環境差あり（`DAY/SECOND` は NG を確認）
-- Unsupported: `Year`（TIMESTAMP リテラル/関数差異で失敗）
-- 方針: Date 抽出は安定記法の特定後に、通るものから段階移行
+## Math
 
-## Aggregate
-- 概念上は `SUM/AVG/MIN/MAX/COUNT` をサポート（Bar の OHLC/件数で物理断定済の経路あり）
-- Physical: `ROUND(AVG,1)` 等、既存の Bar 集約列に重ねて断定
+| C# | ksqlDB | Notes |
+| --- | --- | --- |
+| `Math.Round(x, p)` | `ROUND(x, p)` | |
+| `Math.Floor(x)` | `FLOOR(x)` | |
+| `Math.Ceiling(x)` | `CEIL(x)` | |
+| `Math.Abs(x)` | `ABS(x)` | |
+| `Math.Log(x)` | `LOG(x)` | |
+| `Math.Exp(x)` | `EXP(x)` | |
+| `Math.Pow(x, y)` | `POWER(x, y)` | |
+| `Math.Sqrt(x)` | `SQRT(x)` | |
 
-## Array / JSON / URL / GEO / Crypto
-- 現状: Syntax 優先の確認を進め、安定したものから物理へ（本リポジトリでは優先度中）
-- 方針: まず Syntax 網羅 → スカラに還元可能な形で物理へ移行
+## Date/Time (TIMESTAMP inputs)
 
-## TimeBucket 読み取りの制約（再掲）
-- `TimeBucket.ReadAsync<T>` は「基底の Bar 系 × 期間」向け。任意投影（Xform）の直接読取は不可。
-- 変換は Bar の列として持たせ、`ReadAsync<Bar>` で取得して断定する。
+| C# | ksqlDB | Notes |
+| --- | --- | --- |
+| `dt.Year` | `EXTRACT(YEAR FROM dt)` | |
+| `dt.Month` | `EXTRACT(MONTH FROM dt)` | |
+| `dt.Day` | `DAYOFMONTH(dt)` | |
+| `dt.Hour` | `EXTRACT(HOUR FROM dt)` | |
+| `dt.Minute` | `EXTRACT(MINUTE FROM dt)` | |
+| `dt.Second` | `EXTRACT(SECOND FROM dt)` | |
+| `dt.DayOfWeek` | `DAYOFWEEK(dt)` | |
+| `dt.DayOfYear` | `DAYOFYEAR(dt)` | |
+| `WeekOfYear(dt)` | `CAST(FORMAT_TIMESTAMP(dt, 'w', 'UTC') AS INT)` | |
 
-## Unsupported（確定）
-- `ToUpper/ToLower/Year`（Registry/Translator/GroupBy から除外済）
-- ドキュメント: `docs/usage/translations.md`（注意）／`docs/diff_log/diff_translations_unsupported_20251022.md`（差分）
+## Aggregates (LINQ)
 
-## 段階移行の手順
-1) Syntax で通ることを確認
-2) 物理では Pull（`BAR_1M_LIVE` の件数/枠）→ TimeBucket の順で二段断定
-3) 既存 Bar E2E の待機手順（起動・RUNNING・`_1s_rows` 存在）を流用
-
-## テスト参照
-- Syntax: `physicalTests/KsqlSyntax/KsqlSyntaxTests.cs`
-- 物理スモーク（翻訳）: `physicalTests/OssSamples/BarTranslationsSmokeTests.cs`（Substring/Round から開始）
-
-## 関連
-- [KSQL-API](KSQL-API)
-- [POCO-Attributes](POCO-Attributes)
-- [Tumbling-Overview](Tumbling-Overview)
-- [Sequence-and-Observation](Sequence-and-Observation)
+| C# | ksqlDB | Notes |
+| --- | --- | --- |
+| `query.Sum(x => x.F)` | `SUM(F)` | |
+| `query.Average(x => x.F)` | `AVG(F)` | |
+| `query.Min(x => x.F)` | `MIN(F)` | |
+| `query.Max(x => x.F)` | `MAX(F)` | |
+| `query.Count()` | `COUNT(*)` | |
+| `query.Count(x => cond)` | `SUM(CASE WHEN cond THEN 1 ELSE 0 END)` | conditional count emulation |
