@@ -56,3 +56,7 @@ This page lists the C# methods and properties that the LINQ-to-ksql translator m
 | `query.Max(x => x.F)` | `MAX(F)` | |
 | `query.Count()` | `COUNT(*)` | |
 | `query.Count(x => cond)` | `SUM(CASE WHEN cond THEN 1 ELSE 0 END)` | conditional count emulation |
+| `query.EarliestByOffset(x => x.F)` | `EARLIEST_BY_OFFSET(F)` | first value by Kafka offset within group/window |
+| `query.LatestByOffset(x => x.F)` | `LATEST_BY_OFFSET(F)` | last value by Kafka offset within group/window |
+
+<!-- Note: ksqlDB supports LIMIT in pull queries and transient push queries; OFFSET is not supported, and LINQ Skip is not translated. -->
