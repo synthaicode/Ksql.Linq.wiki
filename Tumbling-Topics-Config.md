@@ -1,32 +1,32 @@
-目的: Tumbling 系列のトピック命名と保持（retention）のまとめ。
+Purpose: Summary of topic naming and retention for tumbling series.
 
-## 命名規則（分・時・日）
-- 1s rows（生データ圧縮）: `<base>_1s_rows`
-- 1s rows の最新: `<base>_1s_rows_last`
-- 分（1m/5m/15m ...）
-  - ライブ: `<base>_<tf>_live`（例: `bar_1m_live`）
-  - ベース: `<base>_<tf>`（例: `bar_1m`）
-- 時（1h/6h/12h ...）
-  - ライブ: `<base>_<tf>_live`（例: `bar_1h_live`, `bar_6h_live`）
-  - ベース: `<base>_<tf>`（例: `bar_1h`, `bar_6h`）
-- 日（1d）
-  - ライブ: `<base>_1d_live`
-  - ベース: `<base>_1d`
+## Naming Rules (minute/hour/day)
+- 1s rows (raw data compaction): `<base>_1s_rows`
+- Latest of 1s rows: `<base>_1s_rows_last`
+- Minute (1m/5m/15m ...)
+  - Live: `<base>_<tf>_live` (e.g., `bar_1m_live`)
+  - Base: `<base>_<tf>` (e.g., `bar_1m`)
+- Hour (1h/6h/12h ...)
+  - Live: `<base>_<tf>_live` (e.g., `bar_1h_live`, `bar_6h_live`)
+  - Base: `<base>_<tf>` (e.g., `bar_1h`, `bar_6h`)
+- Day (1d)
+  - Live: `<base>_1d_live`
+  - Base: `<base>_1d`
 
-一般ルール
-- `<base>` は系列の論理名（例: `bar`, `ohlc`, `agg_price`）。
-- `<tf>` は単位付きの幅（例: `1m`, `5m`, `15m`, `1h`, `6h`, `12h`, `1d`）。
-- ライブ（`_live`）は購読向けの短期保持、ベースは参照・復元向けの長期保持。
+General rules
+- `<base>` is the logical name of the series (e.g., `bar`, `ohlc`, `agg_price`).
+- `<tf>` is the width with unit (e.g., `1m`, `5m`, `15m`, `1h`, `6h`, `12h`, `1d`).
+- Live (`_live`) has short retention for subscriptions; Base has long retention for reference and restoration.
 
-## 保持期間（目安）
-- `_live`（分・時）: 10〜120 分（例: 900000〜7200000 ms）
-- `<base>_1m`: 7〜30 日（例: 604800000〜2592000000 ms）
-- `<base>_5m`: 14〜60 日（例: 1209600000〜5184000000 ms）
-- `<base>_1h`: 30〜180 日（例: 2592000000〜15552000000 ms）
-- `<base>_1d`: 180〜730 日（例: 15552000000〜63072000000 ms）
-- `_1s_rows`: 5〜30 分（観測/検証用途）
+## Retention (guidelines)
+- `_live` (minute/hour): 10–120 minutes (e.g., 900000–7200000 ms)
+- `<base>_1m`: 7–30 days (e.g., 604800000–2592000000 ms)
+- `<base>_5m`: 14–60 days (e.g., 1209600000–5184000000 ms)
+- `<base>_1h`: 30–180 days (e.g., 2592000000–15552000000 ms)
+- `<base>_1d`: 180–730 days (e.g., 15552000000–63072000000 ms)
+- `_1s_rows`: 5–30 minutes (for observation/validation)
 
-## appsettings（抜粋）
+## appsettings (excerpt)
 ```json
 {
   "KsqlDsl": {
@@ -64,12 +64,12 @@
 }
 ```
 
-関連: [Appsettings](Appsettings), [Tumbling-Consumption](Tumbling-Consumption)
+Related: [Appsettings](Appsettings), [Tumbling-Consumption](Tumbling-Consumption)
 
-## 補足（実運用のヒント）
-- 中間粒度の例: `3h`/`12h` なども同様に `<base>_3h`, `<base>_3h_live`, `<base>_12h`, `<base>_12h_live`。
-- 命名規約の正規化: すべて小文字、英数字とアンダースコアのみ推奨（Kafka topic の互換性確保）。
-- バージョニング: 仕様変更時は `<base>_v2_1m` のように base にバージョン接頭辞を付与して移行を明確化。
-- タイムゾーン/日付境界: `1d` は UTC 境界を前提。市場日に合わせる場合は `TimeFrame` で dayKey を与え、`1d` は上位集計として扱う。
-- cleanup.policy: 集約済みの tumbling 系列は通常 `delete`。`rows_last` などは用途により `compact` を検討。
-- パーティション数の目安: `_live` は 2〜4、ベースは 3 以上（復元性能とトラフィックで調整）。
+## Notes (operational tips)
+- Intermediate granularities: e.g., `3h`/`12h` follow the same pattern: `<base>_3h`, `<base>_3h_live`, `<base>_12h`, `<base>_12h_live`.
+- Naming normalization: recommend all lowercase, alphanumeric and underscores only (for Kafka topic compatibility).
+- Versioning: when specs change, add a version prefix to base like `<base>_v2_1m` to make migration explicit.
+- Time zone/date boundaries: `1d` assumes UTC boundaries. If aligning with market days, provide a dayKey via `TimeFrame` and treat `1d` as an upper aggregation.
+- cleanup.policy: Aggregated tumbling series usually use `delete`. Consider `compact` for things like `rows_last` depending on use.
+- Partition count guideline: `_live` 2–4, base 3+ (tune for restoration performance and traffic).

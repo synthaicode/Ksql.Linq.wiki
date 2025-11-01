@@ -1,15 +1,15 @@
-**1行サマリ**: Kafka/KsqlDB に接続するための `appsettings.json` 最小構成と安全なバリエーションを示します。
+**One-line Summary**: Shows minimal `appsettings.json` for connecting to Kafka/ksqlDB and safer variations.
 
-**達成できる結果**
-- ローカルの Kafka/Schema Registry/ksqlDB へ最小設定で接続できる。
-- SASL_SSL（Confluent Cloud 等）で安全に接続できる。
-- 設定トラブルを自分で切り分けできる。
+**What You Can Achieve**
+- Connect to local Kafka/Schema Registry/ksqlDB with minimal settings.
+- Connect securely with SASL_SSL (e.g., Confluent Cloud).
+- Diagnose configuration issues independently.
 
 ---
 
-**最小構成で接続できる**
-- 必須キーは3つ: `KsqlDsl:Common:BootstrapServers`, `KsqlDsl:SchemaRegistry:Url`, `KsqlDsl:KsqlDbUrl`。
-- `ClientId` は任意だが設定を推奨。
+**Connect with Minimal Configuration**
+- Three required keys: `KsqlDsl:Common:BootstrapServers`, `KsqlDsl:SchemaRegistry:Url`, `KsqlDsl:KsqlDbUrl`.
+- `ClientId` is optional but recommended.
 
 ```json
 {
@@ -26,15 +26,15 @@
 }
 ```
 
-メモ:
-- 本OSSは `KsqlDsl` セクションを読み込みます（既定セクション名）。
-- `SchemaRegistry.Url` を指定すると、未設定時の `KsqlDbUrl` は同ホスト:8088 を推定します。明示指定を推奨。
+Notes:
+- The OSS reads the `KsqlDsl` section (default section name).
+- If `SchemaRegistry.Url` is set, an unset `KsqlDbUrl` is inferred as the same host:8088. Explicitly setting it is recommended.
 
 ---
 
-**SASL_SSL で安全に接続できる**
-- 代表例: Confluent Cloud（SASL_SSL + PLAIN）。
-- 秘密情報は `dotnet user-secrets`・環境変数・`appsettings.Production.json` で上書きしてください。
+**Connect Securely with SASL_SSL**
+- Example: Confluent Cloud (SASL_SSL + PLAIN).
+- Override secrets via `dotnet user-secrets`, environment variables, or `appsettings.Production.json`.
 
 ```json
 {
@@ -55,13 +55,13 @@
 }
 ```
 
-ヒント:
-- Windows/Linux の証明書検証を通す必要がある場合は `Common.SslCaLocation` 等を併用。
-- 追加の Kafka クライアント設定は `Common.AdditionalProperties` にキー/値で渡せます。
+Tips:
+- If certificate validation is required on Windows/Linux, use `Common.SslCaLocation`, etc.
+- Additional Kafka client settings can be passed via `Common.AdditionalProperties` as key/value pairs.
 
 ---
 
-**自己署名証明書の SSL に接続できる**
+**Connect to SSL with Self-signed Certificates**
 
 ```json
 {
@@ -83,49 +83,49 @@
 
 ---
 
-**よくある追加設定（必要な分だけ）**
-- `Topics.{topic}.Creation.*`: トピックの自動作成（パーティション数/retention 等）。
-- `DlqTopicName` と `DlqOptions.*`: DLQ（死活行き）トピック設定。
-- `Entities`（ローカルキャッシュ）: 必要時のみ。不要なら設定不要。
+**Common Additional Settings (as needed)**
+- `Topics.{topic}.Creation.*`: Auto-create topics (partitions/retention, etc.).
+- `DlqTopicName` and `DlqOptions.*`: DLQ topic settings.
+- `Entities` (local cache): only when needed; otherwise omit.
 
-いずれもキーは `Configuration-Reference` のクラス定義と1対1で対応しています。
-
----
-
-**トラブルを自己診断できる**
-- 接続チェック
-  - `KsqlDsl:Common:BootstrapServers` 宛に `kcat -b`（または `docker exec ... kafka-topics.sh --list`）で到達性を確認。
-  - `SchemaRegistry.Url` と `KsqlDbUrl` はブラウザ/`curl` で 200/JSON 応答を確認。
-- 401/403 の場合
-  - SASL/証明書設定の漏れ、ユーザー権限、ACL を再確認。
-- タイムアウトの場合
-  - ファイアウォール/NAT/プロキシ、ホスト名解決（`/etc/hosts`）を確認。
-- 型やシリアライズの失敗
-  - Schema Registry の互換性/登録有無、対象エンティティの Avro マッピング（注釈/属性）を確認。
+All keys correspond one-to-one with class definitions in `Configuration-Reference`.
 
 ---
 
-**成功確認のチェックリスト**
-- `dotnet run` で起動し、例外なく初期化できた。
-- ksqlDB の REST にアクセスできる（`KsqlDbUrl`）。
-- Producer で送信後、Consumer で `ForEachAsync()` などのハンドラが実行された。
-- 必要に応じ、DLQ トピックが自動生成され、エラーが転送された。
+**Self-diagnose Issues**
+- Connectivity checks
+  - Verify reachability to `KsqlDsl:Common:BootstrapServers` using `kcat -b` (or `docker exec ... kafka-topics.sh --list`).
+  - Confirm `SchemaRegistry.Url` and `KsqlDbUrl` return 200/JSON via browser/`curl`.
+- For 401/403
+  - Recheck SASL/cert settings, user privileges, and ACLs.
+- For timeouts
+  - Check firewall/NAT/proxy and hostname resolution (`/etc/hosts`).
+- Type/serialization failures
+  - Verify Schema Registry compatibility/registration and Avro mapping (annotations/attributes) of target entities.
 
 ---
 
-補足（実装の事実）
-- 本体は `KsqlDsl` セクションを `KsqlDslOptions` にバインドします。
-- `Common.*` は Kafka クライアント設定、`SchemaRegistry.Url` は必須、`KsqlDbUrl` は REST 接続先です。
-- 現状、Schema Registry の認証詳細（Basic 認証等）はオプションとして定義済みですが、クライアント生成では `Url/MaxCachedSchemas/RequestTimeoutMs` のみを使用しています。
+**Success Checklist**
+- Application starts with `dotnet run` and initializes without exceptions.
+- Can access ksqlDB REST (`KsqlDbUrl`).
+- After producing, consumer handlers like `ForEachAsync()` run.
+- DLQ topic auto-created and errors forwarded when applicable.
 
 ---
 
-**Tumbling/Windowing のトピックを制御できる**
-- 目的: 生成される時間枠トピック（例: `bar_1m_live` など）に対し、パーティション数や保持期間を一括で与える。
-- 仕組み: `KsqlDsl:Topics` のキー一致は「完全名 → アンダースコア区切りでベースに短縮（例: `bar_1m_live` → `bar_1m`）」の順で検索。
-- 注意: `.pub` と `.int` はベース名の構造設定を継承します。`.pub`/`.int` 自体に `Creation` は書けません。
+Notes (implementation facts)
+- The core binds the `KsqlDsl` section to `KsqlDslOptions`.
+- `Common.*` is Kafka client settings; `SchemaRegistry.Url` is required; `KsqlDbUrl` is the REST endpoint.
+- Currently, Schema Registry auth details (e.g., Basic auth) exist as options but the client creation uses only `Url/MaxCachedSchemas/RequestTimeoutMs`.
 
-例1）1m 系列（`bar_1m`）をまとめて指定（保持期間1時間）
+---
+
+**Control Tumbling/Windowing Topics**
+- Purpose: Assign partitions and retention in bulk to generated timeframe topics (e.g., `bar_1m_live`).
+- Mechanism: `KsqlDsl:Topics` key matching searches “full name → shortened to base by underscores” (e.g., `bar_1m_live` → `bar_1m`).
+- Note: `.pub` and `.int` inherit structural settings from the base name. You cannot specify `Creation` on `.pub`/`.int` themselves.
+
+Example 1) Specify the 1m series (`bar_1m`) together (1-hour retention)
 ```json
 "KsqlDsl": {
   "Topics": {
@@ -142,9 +142,9 @@
   }
 }
 ```
-- 適用先の例: `bar_1m_live` など、`bar_1m` をベースとする同系列トピックに波及します。
+- Applied to: topics in the same series based on `bar_1m`, such as `bar_1m_live`.
 
-例2）ライブだけ上書き（2分割・保持5分）
+Example 2) Override live only (2 partitions, 5-minute retention)
 ```json
 "KsqlDsl": {
   "Topics": {
@@ -160,8 +160,8 @@
 ```
 
 
-メモ:
-- Kafka の保持は `Creation.Configs.retention.ms`（Kafka設定）で管理します。必要に応じて `cleanup.policy` も設定してください。
-- ksqlDB DDL 側にも `RETENTION_MS` が入るケースがあります（行ストリームの既定は7日）。Kafkaトピック側の保持は上記 `Configs.retention.ms` で統制可能です。
-- `.pub`/`.int` は公開/内部の役割を示すサフィックスで、構造（パーティション/レプリカ/Configs）はベース名の `Creation` に従います。
+Notes:
+- Manage Kafka retention with `Creation.Configs.retention.ms` (Kafka setting). Set `cleanup.policy` as needed.
+- ksqlDB DDL may also include `RETENTION_MS` (default 7 days for row streams). Topic retention is controlled via `Configs.retention.ms` above.
+- `.pub`/`.int` indicate public/internal roles; structure (partitions/replication/configs) follows the base name’s `Creation`.
 
