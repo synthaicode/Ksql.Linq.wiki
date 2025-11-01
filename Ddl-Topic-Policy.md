@@ -1,4 +1,4 @@
-One-line summary: Kafka topics “create-if-missing”; ksqlDB objects use “CREATE or CREATE OR REPLACE” depending on purpose.
+One-line summary: Kafka topics “create-if-missing”; ksqlDB objects use “CREATE” and “CTAS” (no CREATE OR REPLACE).
 
 Purpose
 - Clarify creation policies for safe and stable initialization during redeploys/restarts.
@@ -11,10 +11,10 @@ Kafka topic creation (create-if-missing)
   
 - Implementation reference: `Infrastructure/Admin/KafkaAdminService.{EnsureTopicExistsAsync,CreateDbTopicAsync,FindCreation}`.
 
-ksqlDB object DDL
+- ksqlDB object DDL
 - Live surfaces (final public surface for timeframes)
-  - Policy: `CREATE OR REPLACE TABLE ... EMIT CHANGES` (replace safely when existing).
-  - Basis: In the Live role of `DerivedTumblingPipeline`, rewrite to `CREATE OR REPLACE`.
+  - Policy: Use `CREATE TABLE AS SELECT` (CTAS). Do not use `CREATE OR REPLACE`.
+  - For updates that require changes, plan `DROP TABLE` followed by `CTAS`.
 - 1-second row streams (e.g., `*_1s_rows`, row streams for derivation)
   - Policy: `CREATE STREAM ...` (first-time creation). On reruns, skip if existing; avoid duplicates by design.
 - Simple entities (basic STREAM/TABLE without View/ToQuery)
@@ -25,7 +25,7 @@ ksqlDB object DDL
   - Internal topics (repartition/changelog): after existence check, optionally assist-create with `create-if-missing`.
 
 Operational guidance
-- Idempotency: Live uses `CREATE OR REPLACE` for robust reinitialization. Others are effectively idempotent via “existence check → create”.
+- Idempotency: Use existence checks + `CREATE` for base objects. For live tables, re-create with planned `DROP` → `CTAS` as needed.
 - Start consumers first: use `AutoOffsetReset=Earliest`; start monitoring before producing to avoid misses.
 - Configure by base name: Recommend `<base>_<tf>` (e.g., `bar_1m`), which cascades to `<base>_<tf>_live`, etc. Override a specific topic by full name (e.g., `bar_1m_live`).
 

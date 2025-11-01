@@ -2,7 +2,7 @@
 
 ## 概要
 - 価格やセンサ等の連続イベントから、1分/5分などの固定幅で OHLC（Open/High/Low/Close）等の集計行を生成する仕組み。
-- Ksql.Linq の LINQ DSL から KSQL（CSAS/CTAS）を生成し、Kafka Streams のステートストア（RocksDB）でマテリアライズします。
+- Ksql.Linq の LINQ DSL から KSQL（CTAS および CREATE STREAM/TABLE）を生成し、Kafka Streams のステートストア（RocksDB）でマテリアライズします。
 
 ## 主要用語
 - Window: 固定幅の時間窓。例: 1m, 5m
@@ -17,4 +17,3 @@
 - [Tumbling-State-Store](Tumbling-State-Store) — RocksDB の保存先と運用
 
 関連: [Streams-and-Tables](Streams-and-Tables), [Sequence-and-Observation](Sequence-and-Observation)
-

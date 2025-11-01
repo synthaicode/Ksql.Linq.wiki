@@ -6,7 +6,7 @@
 - App start → build `KsqlContext` (load settings, initialize logger)
 - `OnModelCreating` → register `Entity<T>()` (build metadata from POCO/attributes)
 - Register schemas (Schema Registry)
- - Generate/send DDL (ksqlDB): `CREATE` / `CREATE IF NOT EXISTS` / CSAS/CTAS
+- Generate/send DDL (ksqlDB): `CREATE` / `CREATE IF NOT EXISTS` / CTAS
  - Operations policy: For stability, generally avoid replacement operations (`OR REPLACE`). If an object exists, keep it; when changes are required, plan a `DROP` → `CREATE` migration.
 - Stabilize internal topics (assign/start repartition/changelog)
 - Send `AddAsync` → deliver → receive `ForEachAsync`
@@ -22,7 +22,7 @@ sequenceDiagram
 
   App->>Ctx: Build / OnModelCreating / Entity<T>()
   Ctx->>SR: Register schemas (Avro)
-  Ctx->>KSQL: Send DDL (CREATE / CREATE IF NOT EXISTS / CSAS/CTAS)
+  Ctx->>KSQL: Send DDL (CREATE / CREATE IF NOT EXISTS / CTAS)
   KSQL->>Kafka: Create internal topics
   App->>Kafka: AddAsync (produce)
   App->>Kafka: ForEachAsync (consume)

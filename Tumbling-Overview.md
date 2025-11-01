@@ -2,7 +2,7 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
 
 ## Summary
 - From a tick/stream of events, generate fixed‑size time windows (e.g., 1m/5m) and compute OHLC or other aggregates.
-- Ksql.Linq translates a LINQ DSL into KSQL (CSAS/CTAS) and materializes state via Kafka Streams/Streamiz with a local RocksDB store.
+- Ksql.Linq translates a LINQ DSL into KSQL (CTAS and CREATE STREAM/TABLE) and materializes state via Kafka Streams/Streamiz with a local RocksDB store.
  - A hub layer coordinates 1‑second base rows and LINQ‑driven transformations, then fans out to live timeframe topics.
 
 ## Concepts
@@ -17,7 +17,7 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
   - Declare windows with `Tumbling(...)` (minutes/hours/days/months together) and grace.
   - Aggregate in `GroupBy(...).Select(...)` using `EarliestByOffset/LatestByOffset/Max/Min` for OHLC and standard aggregates.
   - For gap filling, enable continuation with `Tumbling(..., continuation: true)` to carry the last Close across gaps during active sessions.
-- The hub emits KSQL (CSAS/CTAS) and coordinates 1‑second base rows → higher timeframe live topics; state is materialized by Streamiz.
+- The hub emits KSQL (CTAS and CREATE STREAM/TABLE) and coordinates 1‑second base rows → higher timeframe live topics; state is materialized by Streamiz.
 
 ## Architecture
 ```mermaid
@@ -71,7 +71,7 @@ sequenceDiagram
 
   App->>Ctx: Build model (TimeFrame/Tumbling/GroupBy/Select)
   Ctx->>SR: Register Avro key/value schemas
-  Ctx->>KSQL: Emit DDL (CSAS/CTAS)
+  Ctx->>KSQL: Emit DDL (CREATE STREAM/TABLE, CTAS)
   KSQL->>Kafka: Create internal/output topics
   App->>Kafka: Consume live topics (ForEachAsync)
   App->>App: Pull rows_last / table reads (ToListAsync)

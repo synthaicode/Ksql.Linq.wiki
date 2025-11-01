@@ -85,7 +85,7 @@ public sealed class ConsoleSink : IRuntimeEventSink
   - `hub.consumer.leader {elected|lost}`
   - `rows_last.ready {exists|done|fail}` (CTAS/existence of `*_1s_rows_last`)
   - `ddl.simple.{retry|fail}` (retry/failure of simple CREATE)
-  - `query.run {start|done|timeout}` (execution of CTAS/CSAS)
+  - `query.run {start|done|timeout}` (execution of CTAS)
   - `schema.register {done|fail}` (SR registration)
   - `timebucket.read {fallback|timeout}` (pull due to cache miss, etc.)
   - `dlq.enqueue {handler_error|enumerator_error}`
@@ -102,7 +102,7 @@ public sealed class ConsoleSink : IRuntimeEventSink
 - Phase 2 (simple-entity DDL)
   - `ddl.simple.{retry|fail}` (retry/failure of CREATE STREAM/TABLE)
 - Phase 3 (query-defined entity DDL)
-  - `query.run {start|done|timeout}` (start/complete/wait-timeout of CTAS/CSAS)
+  - `query.run {start|done|timeout}` (start/complete/wait-timeout of CTAS)
   - Expect to reach `streamiz.state {running}` soon after (if not, observe `streamiz.wait {timeout}` / `streamiz.state {not_running|error}`)
 - Alongside (provisioning rows_last)
   - `rows_last.ready {exists|done|fail}` (existence/creation/failure of `*_1s_rows_last`)

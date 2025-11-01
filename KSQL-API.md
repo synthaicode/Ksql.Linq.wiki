@@ -4,7 +4,7 @@ Scope: This page summarizes commonly used ksqlDB (KSQL) features as they relate 
 
 ### DDL (create/replace/drop)
 - `CREATE STREAM ...` / `CREATE TABLE ...`
-- `CREATE STREAM/TABLE AS SELECT ...` (CSAS/CTAS)
+- `CREATE TABLE AS SELECT ...` (CTAS) and `CREATE STREAM` / `CREATE TABLE`
 - Idempotence: prefer `CREATE IF NOT EXISTS` when possible (note: `OR REPLACE` is not always applicable)
 - Dropping: `DROP STREAM/TABLE ...` (for schema changes, a drop+create flow is often clearer)
 

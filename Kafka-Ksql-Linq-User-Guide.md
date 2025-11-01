@@ -32,7 +32,7 @@ public class MyAppContext : KsqlContext
 ```
 
 ### View DSL (`ToQuery`)
-Express CSAS/CTAS queries with a LINQ projection:
+Express CTAS queries with a LINQ projection:
 
 ```csharp
 modelBuilder.Entity<OrderSummary>().ToQuery(q => q

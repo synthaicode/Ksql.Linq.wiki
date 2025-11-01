@@ -18,7 +18,7 @@ flowchart TB
     A --> B[DSL]
     B --> C[Query Builder]
     C --> D[KSQL generator]
-    D -->|DDL/CSAS/CTAS| E[ksqlDB]
+    D -->|DDL/CTAS| E[ksqlDB]
     E -->|Read/Write| F[(Kafka topics)]
 
     %% Supporting components

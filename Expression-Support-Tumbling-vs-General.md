@@ -2,8 +2,8 @@ Purpose: Summarize expressions supported in tumbling pipelines versus general (n
 
 ## Tumbling Expressions
 - Window declaration
-  - `Tumbling(r => r.Timestamp, new Windows { Minutes = {...}, Hours = {...}, Days = {...}, Months = {...} }, grace: TimeSpan)`
-  - Declare multiple frames at once; grace propagates as “parent + 1 second”. See chart.md section 2.2.
+- `Tumbling(r => r.Timestamp, new Windows { Minutes = {...}, Hours = {...}, Days = {...}, Months = {...} }, grace: TimeSpan)`
+- Declare multiple frames at once; `grace` is user-specified per declaration (no automatic propagation).
 
 - Window bucket column
   - `g.WindowStart()` in `Select(...)` (exactly once). Required for windowed outputs and acts as the bucket key.
