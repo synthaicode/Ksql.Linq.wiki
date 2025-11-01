@@ -22,10 +22,10 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
 ## Architecture
 ```mermaid
 flowchart TB
-  subgraph App["C# App (LINQ DSL + Hub)"]
+  subgraph App["CSharp App (LINQ DSL + Hub)"]
     TF[TimeFrame]
     Tumble[Tumbling]
-    Agg[GroupBy + Select (OHLC)]
+    Agg[GroupBy & Select (OHLC)]
     Fill[WhenEmpty (optional)]
     TF --> Tumble --> Agg --> Fill
   end
@@ -35,23 +35,25 @@ flowchart TB
   end
 
   subgraph Kafka["Kafka topics"]
-    rows1s[<base>_1s_rows]
-    live1m[<base>_1m_live]
-    live5m[<base>_5m_live]
-    live1h[<base>_1h_live]
-    lived1[<base>_1d_live]
+    rows1s[&lt;base&gt;_1s_rows]
+    live1m[&lt;base&gt;_1m_live]
+    live5m[&lt;base&gt;_5m_live]
+    live1h[&lt;base&gt;_1h_live]
+    lived1[&lt;base&gt;_1d_live]
   end
 
   subgraph State["Streamiz (RocksDB)"]
     store[(State store)]
   end
 
-  App -->|DDL (CSAS/CTAS)| KSQL --> Kafka
+  App -->|DDL (CSAS/CTAS)| KSQL
+  KSQL --> Kafka
   rows1s --> live1m
   rows1s --> live5m
   rows1s --> live1h
   rows1s --> lived1
-  Kafka --> State -->|ToListAsync/TimeBucket| App
+  Kafka --> State
+  State -->|ToListAsync/TimeBucket| App
 ```
 
 ## Sequence
