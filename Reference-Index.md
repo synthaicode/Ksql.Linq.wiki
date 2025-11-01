@@ -4,6 +4,7 @@ Purpose: Central entry point to reference documentation. Use these links to navi
 - API catalog: [API-Reference](API-Reference)
 - KSQL API: [KSQL-API](KSQL-API)
 - Function support matrix: [Function-Support](Function-Support)
+- Expressions by context (tumbling vs general): [Expression-Support-Tumbling-vs-General](Expression-Support-Tumbling-vs-General)
 
 ## Configuration
 - Application settings: [Appsettings](Appsettings)

@@ -3,12 +3,78 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
 ## Summary
 - From a tick/stream of events, generate fixed‑size time windows (e.g., 1m/5m) and compute OHLC or other aggregates.
 - Ksql.Linq translates a LINQ DSL into KSQL (CSAS/CTAS) and materializes state via Kafka Streams/Streamiz with a local RocksDB store.
+ - A hub layer coordinates 1‑second base rows and LINQ‑driven transformations, then fans out to live timeframe topics.
 
 ## Concepts
 - Window: the time bucket (e.g., 1m, 5m, 15m, 60m, 1d)
 - Continuation: carry the last Close across gaps so windows remain continuous
 - Live vs Base: hot layer (`*_live`) for current windows, and base topics for retained history
 - rows_last: snapshot table of latest per key derived from 1s rows (see [Tumbling-Schedule-Last](Tumbling-Schedule-Last))
+
+## Hub LINQ Processing
+- The hub executes the LINQ‑declared plan in the application layer:
+  - Apply `TimeFrame<MarketSchedule>(...)` to anchor business‑day/week boundaries (optional).
+  - Declare windows with `Tumbling(...)` (minutes/hours/days/months together) and grace.
+  - Aggregate in `GroupBy(...).Select(...)` using `EarliestByOffset/LatestByOffset/Max/Min` for OHLC and standard aggregates.
+  - Optionally `WhenEmpty(...)` to fill gaps for continuous series.
+- The hub emits KSQL (CSAS/CTAS) and coordinates 1‑second base rows → higher timeframe live topics; state is materialized by Streamiz.
+
+## Architecture
+```mermaid
+flowchart TB
+  subgraph App["C# App (LINQ DSL + Hub)"]
+    TF[TimeFrame]
+    Tumble[Tumbling]
+    Agg[GroupBy + Select (OHLC)]
+    Fill[WhenEmpty (optional)]
+    TF --> Tumble --> Agg --> Fill
+  end
+
+  subgraph KSQL["ksqlDB (persistent queries)"]
+    csas[CSAS/CTAS]
+  end
+
+  subgraph Kafka["Kafka topics"]
+    rows1s[<base>_1s_rows]
+    live1m[<base>_1m_live]
+    live5m[<base>_5m_live]
+    live1h[<base>_1h_live]
+    lived1[<base>_1d_live]
+  end
+
+  subgraph State["Streamiz (RocksDB)"]
+    store[(State store)]
+  end
+
+  App -->|DDL (CSAS/CTAS)| KSQL --> Kafka
+  rows1s --> live1m
+  rows1s --> live5m
+  rows1s --> live1h
+  rows1s --> lived1
+  Kafka --> State -->|ToListAsync/TimeBucket| App
+```
+
+## Sequence
+```mermaid
+sequenceDiagram
+  participant App as Application
+  participant Ctx as KsqlContext (Hub)
+  participant SR as Schema Registry
+  participant KSQL as ksqlDB
+  participant Kafka as Kafka
+
+  App->>Ctx: Build model (TimeFrame/Tumbling/GroupBy/Select)
+  Ctx->>SR: Register Avro key/value schemas
+  Ctx->>KSQL: Emit DDL (CSAS/CTAS)
+  KSQL->>Kafka: Create internal/output topics
+  App->>Kafka: Consume live topics (ForEachAsync)
+  App->>App: Pull rows_last / table reads (ToListAsync)
+```
+
+## Update Cadence (1‑Second Base)
+- The base hub stream `<base>_1s_rows` updates at 1‑second granularity.
+- Higher timeframe live topics (e.g., `<base>_1m_live`) update as 1‑second rows arrive and aggregate into windows.
+- Keep `_live` retention short; rely on idempotent re‑hydration from base for recovery.
 
 ## Operational notes
 - Consumer groups and leaders: live consumption typically runs with one consumer group per live stream; use stable `GroupId` and consider manual/auto commit policies to avoid disruptive rebalances.
@@ -23,3 +89,4 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
 - Migration/backfill: [Tumbling-Migration](Tumbling-Migration)
 
 Related: [Streams-and-Tables](Streams-and-Tables), [Sequence-and-Observation](Sequence-and-Observation)
+See also: [Expression-Support-Tumbling-vs-General](Expression-Support-Tumbling-vs-General)
