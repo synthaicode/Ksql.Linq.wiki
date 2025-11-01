@@ -57,7 +57,7 @@ flowchart TB
   rows1s -.-> live1h
   rows1s -.-> lived1
   Kafka --> State
-  App -->|TimeBucket| timebucket
+  State --> timebucket
 ```
 
 ## Sequence
