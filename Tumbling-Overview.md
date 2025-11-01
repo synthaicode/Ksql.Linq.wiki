@@ -25,7 +25,7 @@ flowchart TB
   subgraph App["CSharp App (LINQ DSL + Hub)"]
     TF[TimeFrame]
     Tumble[Tumbling]
-    Agg[GroupBy & Select (OHLC)]
+    Agg[GroupBy and Select (OHLC)]
     TF --> Tumble --> Agg
   end
 
