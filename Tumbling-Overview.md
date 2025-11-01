@@ -16,7 +16,7 @@ Purpose: This page provides a high‑level overview of Tumbling (time‑windowed
   - Apply `TimeFrame<MarketSchedule>(...)` to anchor business‑day/week boundaries (optional).
   - Declare windows with `Tumbling(...)` (minutes/hours/days/months together) and grace.
   - Aggregate in `GroupBy(...).Select(...)` using `EarliestByOffset/LatestByOffset/Max/Min` for OHLC and standard aggregates.
-  - Optionally `WhenEmpty(...)` to fill gaps for continuous series.
+  - For gap filling, enable continuation with `Tumbling(..., continuation: true)` to carry the last Close across gaps during active sessions.
 - The hub emits KSQL (CSAS/CTAS) and coordinates 1‑second base rows → higher timeframe live topics; state is materialized by Streamiz.
 
 ## Architecture
@@ -26,8 +26,7 @@ flowchart TB
     TF[TimeFrame]
     Tumble[Tumbling]
     Agg[GroupBy & Select (OHLC)]
-    Fill[WhenEmpty (optional)]
-    TF --> Tumble --> Agg --> Fill
+    TF --> Tumble --> Agg
   end
 
   subgraph KSQL["ksqlDB (persistent queries)"]

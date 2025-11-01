@@ -60,7 +60,7 @@ Note (handling of continuation=true)
 - Hello World (minimal start/wait/receive): `/examples/hello-world\Program.cs`
 - Basic Produce/Consume: `/examples/basic-produce-consume\Program.cs`
 - 1-minute live subscription: `/examples/bar-1m-live-consumer\Program.cs`
-- whenempty + schedule (continuation fill/framework): `/examples/whenempty-schedule\Program.cs`
+
 
 **Supplement: How continuation=true Appears**
 - Even when the input is empty, an “imputed bar filled with the previous close” is output (empty-bar completion).

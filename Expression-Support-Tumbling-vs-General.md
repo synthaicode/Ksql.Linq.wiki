@@ -14,13 +14,21 @@ Purpose: Summarize expressions supported in tumbling pipelines versus general (n
   - `g.Max(x => x.F)` / `g.Min(x => x.F)` → High/Low
   - `g.Sum(...)`, `g.Average(...)`, `g.Count()` (standard aggregates)
 
-- Gap filling (optional, continuous mode)
-  - `WhenEmpty((prev, next) => { ... })` to fill the next bucket from the previous finalized record.
-  - The runtime performs HeartBeat + LEFT JOIN detection behind the scenes. See chart.md section 2.5.
+- Non‑aggregate computations (executed in C# hub)
+  - In tumbling pipelines, non‑aggregate expressions are evaluated in the C# LINQ hub before emitting KSQL. This means you can use standard C# members like `Year/Month/Day/Hour/Minute/Second` directly on the bucket, for example:
+    - `var y = g.WindowStart().Year;`
+    - `new { Year = g.WindowStart().Year, Month = g.WindowStart().Month }`
+  - This avoids ksqlDB projection compatibility issues and works regardless of server version.
+
+ - Gap filling (via Tumbling parameter)
+   - Enable continuation (carry-forward of Close across gaps) by specifying the Tumbling parameter: `Tumbling(..., continuation: true)`.
+   - Continuation applies within the active session/timeframe. Combine with `TimeFrame<MarketSchedule>(..., dayKey: ...)` to anchor business-day boundaries.
+   - Accept late records by tuning `grace:` alongside Tumbling (e.g., `grace: TimeSpan.FromMinutes(2)`).
+   - See: [Tumbling-Definition](Tumbling-Definition) and [Tumbling-Schedule-Last](Tumbling-Schedule-Last) for details and examples.
 
 - Date parts on window boundaries (Year/Month/Day/...)
-  - You may project from the bucket, e.g., `Year(g.WindowStart())`, `Month(g.WindowStart())`, etc.
-  - Translation uses EXTRACT/ksqlDB date parts via the Function Registry. Version note: some ksqlDB versions have limitations translating date parts in projections; see advanced_rules.md §4 for options (use hub/dayKey, upgrade ksqlDB, or switch to FORMAT_TIMESTAMP–based mappings).
+  - Recommended: use C# date parts on `g.WindowStart()` as shown above; they are computed in‑process by the LINQ hub.
+  - Optional: the builder can emit EXTRACT‑based mappings for non‑hub queries, but some ksqlDB versions limit such projections (see advanced_rules.md §4). Computing in C# is the portable path for tumbling.
 
 Notes
 - Include `WindowStart()` exactly once. Column name is arbitrary; the analyzer detects the expression.
