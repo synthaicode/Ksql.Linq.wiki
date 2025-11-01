@@ -31,7 +31,7 @@ flowchart TB
   end
 
   subgraph KSQL["ksqlDB - persistent queries"]
-    csas[CSAS/CTAS]
+    ctas[CTAS]
   end
 
   subgraph Kafka["Kafka topics"]
@@ -46,14 +46,18 @@ flowchart TB
     store[(State store)]
   end
 
-  App -->|DDL CSAS/CTAS| KSQL
-  KSQL --> Kafka
-  rows1s --> live1m
-  rows1s --> live5m
-  rows1s --> live1h
-  rows1s --> lived1
+  App -->|DDL CTAS| KSQL
+  KSQL --> live1m
+  KSQL --> live5m
+  KSQL --> live1h
+  KSQL --> lived1
+  %% No CTAS flow to 1s rows
+  rows1s -.-> live1m
+  rows1s -.-> live5m
+  rows1s -.-> live1h
+  rows1s -.-> lived1
   Kafka --> State
-  State -->|ToListAsync / TimeBucket| App
+  App -->|ToListAsync / TimeBucket| State
 ```
 
 ## Sequence
