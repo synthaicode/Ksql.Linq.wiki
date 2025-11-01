@@ -43,7 +43,7 @@ flowchart TB
   end
 
   subgraph State["Streamiz RocksDB"]
-    store[(State store)]
+    timebucket[(TimeBucket)]
   end
 
   App -->|DDL CTAS| KSQL
@@ -57,7 +57,7 @@ flowchart TB
   rows1s -.-> live1h
   rows1s -.-> lived1
   Kafka --> State
-  App -->|ToListAsync / TimeBucket| State
+  App -->|TimeBucket| timebucket
 ```
 
 ## Sequence
