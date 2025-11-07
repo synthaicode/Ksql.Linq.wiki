@@ -12,18 +12,6 @@ await ctx.Set<Bar1m>().ForEachAsync(bar =>
 Recommended settings
 - Consumer default `AutoOffsetReset = Latest` (follow new data)
 
-## Base reads (historical, point‑in‑time)
-```csharp
-var rows1m = await TimeBucket.ReadAsync<Bar1m>(
-  ctx, Period.Minutes(1), new[] { broker, symbol }, CancellationToken.None);
-```
-
-Recommended settings
-- For backfill/verification, set consumer `AutoOffsetReset = Earliest`
-- Optionally use `rows_last` (latest snapshot from 1s rows) to confirm presence
-
-Related: [Tumbling-Topics-Config](Tumbling-Topics-Config), [API-Reference](API-Reference)
-
 ## Consumer group and rebalancing
 - Use one consumer group per live stream to control partitions; rebalances can briefly pause processing.
 - Choose a stable `GroupId`; align partitions with expected parallelism.
@@ -77,3 +65,10 @@ await ctx.Set<Tick1s>().ForEachAsync(async (tick, headers, meta) =>
 Notes
 - 1s rows are usually short‑retained and support 1m/5m/1h base computations.
 - Design hubs to survive restarts; rely on idempotency and warm‑up flows.
+
+
+## Pull/Push practical guidance
+- For TABLE pulls use: SELECT ... WHERE <keys> [AND WINDOWSTART=<millis>] LIMIT N;.
+- For transient push queries, add EMIT CHANGES LIMIT N (monitoring).
+- Windowed TABLE pulls require both key and window boundary conditions.
+

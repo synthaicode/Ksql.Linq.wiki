@@ -1,3 +1,5 @@
+Purpose: Summarize Schema Registry usage and compatibility policies (Specific/Generic, decimals, nullable handling).
+
 **Overview**
 
 - Operate Schema Registry registration using Confluent official SerDes and Avro standard types.
@@ -29,3 +31,10 @@
 - SR URL configured and application starts.
 - Read/write succeeds for target topics.
 - Unit/integration tests for decimal/Optional pass.
+
+
+## Best practices (nullable and compatibility)
+- For Avro nullable union fields, explicitly assign null for unset fields when building records (avoid default-resolution errors).
+- DECIMAL(18,4) (bytes + logicalType) and DOUBLE are not backward-compatible under the same subject. To switch types, reset SR or use a different subject/topic.
+
+

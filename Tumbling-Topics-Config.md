@@ -73,3 +73,8 @@ Related: [Appsettings](Appsettings), [Tumbling-Consumption](Tumbling-Consumption
 - Time zone/date boundaries: `1d` assumes UTC boundaries. If aligning with market days, provide a dayKey via `TimeFrame` and treat `1d` as an upper aggregation.
 - cleanup.policy: Aggregated tumbling series usually use `delete`. Consider `compact` for things like `rows_last` depending on use.
 - Partition count guideline: `_live` 2–4, base 3+ (tune for restoration performance and traffic).
+
+
+## Retention notes
+- Avoid too-short etention.ms on input sources (e.g., deduprates), which can disrupt ingestion/re-aggregation. Keep sources longer, _live short (subscriptions), and <base>_<tf> long enough for recovery/reference.
+

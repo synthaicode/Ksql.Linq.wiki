@@ -77,11 +77,6 @@ sequenceDiagram
   App->>App: Pull rows_last / table reads (ToListAsync)
 ```
 
-## Update Cadence (1‑Second Base)
-- The base hub stream `<base>_1s_rows` updates at 1‑second granularity.
-- Higher timeframe live topics (e.g., `<base>_1m_live`) update as 1‑second rows arrive and aggregate into windows.
-- Keep `_live` retention short; rely on idempotent re‑hydration from base for recovery.
-
 ## Operational notes
 - Consumer groups and leaders: live consumption typically runs with one consumer group per live stream; use stable `GroupId` and consider manual/auto commit policies to avoid disruptive rebalances.
 - 1s rows hub: `<base>_1s_rows` acts as a hub of 1‑second ticks; optionally maintain `rows_last` for quick checks. Keep `_live` small via retention; rely on idempotent re‑hydration to rebuild state when needed.
@@ -96,3 +91,9 @@ sequenceDiagram
 
 Related: [Streams-and-Tables](Streams-and-Tables), [Sequence-and-Observation](Sequence-and-Observation)
 See also: [Expression-Support-Tumbling-vs-General](Expression-Support-Tumbling-vs-General)
+
+
+## WindowStart and key-based reconstruction
+- Do not inject WINDOWSTART as a value column. Reconstruct BucketStart from the windowed key.
+- For pull window constraints, use WHERE WINDOWSTART=<millis>.
+

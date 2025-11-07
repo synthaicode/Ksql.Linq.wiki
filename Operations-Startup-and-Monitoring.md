@@ -167,3 +167,9 @@ Purpose: Options for validating only DDL (KSQL) without performing schema regist
 - First operational steps for the app: [Observation-Events](Observation-Events)
 - Observation/monitoring: [Observation-Events](Observation-Events)
 - Configuration: [Appsettings](Appsettings), [Configuration-Reference](Configuration-Reference)
+
+
+## Initial warm-up (wait and order)
+- On first run, CTAS/internal topic creation may take time. Use a generous timeout for WaitForEntityReady (e.g., 60s).
+- Confirm ows_last readiness (exists/READY) before switching to live subscription. With compose, start via physicalTests/up.ps1 and wait some seconds.
+
