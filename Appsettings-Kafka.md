@@ -10,7 +10,6 @@ Purpose: Explain minimal and secure appsettings for Kafka/Schema Registry/ksqlDB
 ---
 NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Connect with Minimal Configuration**
@@ -37,9 +36,7 @@ Notes:
 - If `SchemaRegistry.Url` is set, an unset `KsqlDbUrl` is inferred as the same host:8088. Explicitly setting it is recommended.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Connect Securely with SASL_SSL**
@@ -70,9 +67,7 @@ Tips:
 - Additional Kafka client settings can be passed via `Common.AdditionalProperties` as key/value pairs.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Connect to SSL with Self-signed Certificates**
@@ -96,9 +91,7 @@ NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 1
 ```
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Common Additional Settings (as needed)**
@@ -109,9 +102,7 @@ NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 1
 All keys correspond one-to-one with class definitions in `Configuration-Reference`.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Self-diagnose Issues**
@@ -126,9 +117,7 @@ NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 1
   - Verify Schema Registry compatibility/registration and Avro mapping (annotations/attributes) of target entities.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Success Checklist**
@@ -138,9 +127,7 @@ NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 1
 - DLQ topic auto-created and errors forwarded when applicable.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 Notes (implementation facts)
@@ -149,14 +136,11 @@ Notes (implementation facts)
 - Currently, Schema Registry auth details (e.g., Basic auth) exist as options but the client creation uses only `Url/MaxCachedSchemas/RequestTimeoutMs`.
 
 ---
-NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB). Samples below are aligned to these ports. If you use external services, adjust the URLs accordingly.
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 / 18081 / 18088 を使用します。サンプル設定はこのポートに揃えています。外部のKafka/ksqlDB/SRを使う場合は各URLを環境に合わせて変更してください。
 
 
 **Control Tumbling/Windowing Topics**
 - Purpose: Assign partitions and retention in bulk to generated timeframe topics (e.g., `bar_1m_live`).
-- Mechanism: `KsqlDsl:Topics` key matching searches “full name → shortened to base by underscores” (e.g., `bar_1m_live` → `bar_1m`).
 - Note: `.pub` and `.int` inherit structural settings from the base name. You cannot specify `Creation` on `.pub`/`.int` themselves.
 
 Example 1) Specify the 1m series (`bar_1m`) together (1-hour retention)
@@ -197,9 +181,4 @@ Example 2) Override live only (2 partitions, 5-minute retention)
 Notes:
 - Manage Kafka retention with `Creation.Configs.retention.ms` (Kafka setting). Set `cleanup.policy` as needed.
 - ksqlDB DDL may also include `RETENTION_MS` (default 7 days for row streams). Topic retention is controlled via `Configs.retention.ms` above.
-- `.pub`/`.int` indicate public/internal roles; structure (partitions/replication/configs) follows the base name’s `Creation`.
-
-
-
-
 

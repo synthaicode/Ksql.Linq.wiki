@@ -2,7 +2,6 @@ NOTE: In this repo docker-compose test environment, use 127.0.0.1:39092 (Kafka) 
 Purpose: Provide the minimal steps and configuration to produce/consume with Ksql.Linq in a local/dev setup.
 
 
-NOTE: 本リポの docker compose 検証環境では 127.0.0.1:39092 (Kafka) / 18081 (Schema Registry) / 18088 (ksqlDB) を使用します。以下の設定例はそれに合わせています。physicalTests/up.ps1 で起動した場合も同様です。127.0.0.1:39092/8081/8088 を使う外部環境では適宜読み替えてください。
 
 ## Prerequisites
 - .NET 8 SDK
@@ -60,6 +59,4 @@ await ctx.Hellos.ForEachAsync(m => { Console.WriteLine(m.Text); return Task.Comp
 - Error handling and DLQ: [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - Configuration details: [Appsettings](Appsettings)
 - Overview and concepts: [Overview](Overview)
-
-
 

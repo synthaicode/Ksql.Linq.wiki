@@ -142,10 +142,10 @@ Set at least `BootstrapServers` / `SchemaRegistry.Url` / `KsqlDbUrl`.
 ```json
 {
   "KsqlDsl": {
-    "Common": { "BootstrapServers": "localhost:9092", "ClientId": "app" },
+    "Common": { "BootstrapServers": "127.0.0.1:39092", "ClientId": "app" },
     "SchemaRegistry": { "Url": "http://localhost:8085" },
-    "KsqlDbUrl": "http://localhost:8088",
-    "DlqTopicName": "dead-letter-queue",
+    "KsqlDbUrl": "http://127.0.0.1:18088",
+    "DlqTopicName": "dead_letter_queue",
     "DeserializationErrorPolicy": "DLQ"
   }
 }
@@ -214,3 +214,4 @@ For SASL_SSL and other advanced settings, see [Appsettings](Appsettings.md).
 - Tumbling basics: [Tumbling](Tumbling.md)
 - Examples: [Examples](Examples.md)
 - Configuration: [Configuration-Reference](Configuration-Reference.md), [Appsettings](Appsettings.md)
+

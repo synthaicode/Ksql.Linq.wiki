@@ -16,10 +16,10 @@ Note: The typical .NET pattern is AddJsonFile → AddEnvironmentVariables → Ad
 ```json
 {
   "KsqlDsl": {
-    "Common": { "BootstrapServers": "localhost:9092", "ClientId": "my-app" },
-    "SchemaRegistry": { "Url": "http://localhost:8081" },
-    "KsqlDbUrl": "http://localhost:8088",
-    "DlqTopicName": "dead-letter-queue",
+    "Common": { "BootstrapServers": "127.0.0.1:39092", "ClientId": "my-app" },
+    "SchemaRegistry": { "Url": "http://127.0.0.1:18081" },
+    "KsqlDbUrl": "http://127.0.0.1:18088",
+    "DlqTopicName": "dead_letter_queue",
     "DeserializationErrorPolicy": "DLQ"
   }
 }
@@ -56,3 +56,4 @@ For how local state is used and maintained, see: [Tumbling-State-Store](Tumbling
 ## See also
 - Kafka connection options: [Appsettings-Kafka](Appsettings-Kafka)
 - Full configuration reference: [Configuration-Reference](Configuration-Reference)
+

@@ -35,10 +35,10 @@ Example (cascade and override)
 ```json
 "KsqlDsl": {
   "Topics": {
-    "bar_1m": {                  // ベース（系列に波及）
+    "bar_1m": {                  // base series settings
       "Creation": { "NumPartitions": 3, "Configs": { "retention.ms": "3600000" } }
     },
-    "bar_1m_live": {             // ライブだけ個別上書き
+    "bar_1m_live": {             // live override
       "Creation": { "NumPartitions": 2 }
     }
   }

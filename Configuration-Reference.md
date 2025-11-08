@@ -17,7 +17,7 @@ Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksq
     "DlqOptions": { /* DLQ topic settings */ },
     "DeserializationErrorPolicy": "Skip|Retry|DLQ",
     "ReadFromFinalTopicByDefault": false,
-    "KsqlDbUrl": "http://localhost:8088"
+    "KsqlDbUrl": "http://127.0.0.1:18088"
   }
 }
 ```
@@ -43,7 +43,7 @@ Kafka.Ksql.Linq uses `appsettings.json` to configure Kafka, Schema Registry, ksq
 
 ```json
 "Common": {
-  "BootstrapServers": "localhost:9092",
+  "BootstrapServers": "127.0.0.1:39092",
   "ClientId": "ksql-dsl-client",
   "RequestTimeoutMs": 30000,
   "MetadataMaxAgeMs": 300000,
@@ -182,7 +182,7 @@ In the example, `bar_1m_live` inherits from `bar_1m` but is overridden by its co
 }
 ```
 
-If unspecified, `DlqTopicName` defaults to `dead-letter-queue`.
+If unspecified, `DlqTopicName` defaults to `dead_letter_queue`.
 
 | Key | Description |
 |------|-------------|
@@ -239,9 +239,9 @@ public class MyKsqlContext : KsqlContext
 ```json
 {
   "KsqlDsl": {
-    "Common": { "BootstrapServers": "localhost:9092", "ClientId": "app" },
-    "SchemaRegistry": { "Url": "http://localhost:8081" },
-    "KsqlDbUrl": "http://localhost:8088",
+    "Common": { "BootstrapServers": "127.0.0.1:39092", "ClientId": "app" },
+    "SchemaRegistry": { "Url": "http://127.0.0.1:18081" },
+    "KsqlDbUrl": "http://127.0.0.1:18088",
     "Topics": {
       "orders": {
         "Consumer": {
@@ -253,3 +253,4 @@ public class MyKsqlContext : KsqlContext
   }
 }
 ```
+
