@@ -1,6 +1,7 @@
 **Guide**
 - [Home](Home)
 - [Overview](Overview)
+- [Architecture-Overview](Architecture-Overview)
 - [Quick Start](Quick-Start)
 - [API-Workflow](API-Workflow)
 - [Ksql.Linq User Guide](Kafka-Ksql-Linq-User-Guide)
@@ -11,6 +12,7 @@
 - [Streams-and-Tables](Streams-and-Tables)
 - [KSQL-API](KSQL-API)
 - [Consumption-Rules](Consumption-Rules)
+- [Observation-Events](Observation-Events)
 
 **Tumbling**
 - [Tumbling-Overview](Tumbling-Overview)
@@ -25,13 +27,18 @@
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - [Operations-Startup-and-Monitoring (Index)](Operations-Startup-and-Monitoring-Index)
 - [Operations-Startup](Operations-Startup)
+- [Operations-Startup-Warmup](Operations-Startup-Warmup)
 - [Lag-Monitoring-and-Tuning](Lag-Monitoring-and-Tuning)
 - [Streamiz-Clear](Streamiz-Clear)
 - [Appsettings](Appsettings)
+- [Appsettings-Kafka](Appsettings-Kafka)
 - [Examples](Examples)
 
 **Reference**
 - [API-Reference](API-Reference)
 - [Configuration-Reference](Configuration-Reference)
 - [Expression-Support-Tumbling-vs-General](Expression-Support-Tumbling-vs-General)
+- [Ddl-Topic-Policy](Ddl-Topic-Policy)
+- [Constraints-Decimal](Constraints-Decimal)
+- [Schema-Registry-Policy](Schema-Registry-Policy)
 - [Reference-Index](Reference-Index)
