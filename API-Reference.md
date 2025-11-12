@@ -94,3 +94,112 @@ WHERE Amount > 0;
 ---
 
 See also: [API-Workflow](API-Workflow), [Appsettings](Appsettings), [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ), [Tumbling-Overview](Tumbling-Overview)
+
+---
+
+# Usage Examples
+
+## Build Context
+```csharp
+var configuration = new ConfigurationBuilder()
+  .AddJsonFile("appsettings.json")
+  .AddEnvironmentVariables()
+  .Build();
+
+var ctx = KsqlContextBuilder.Create()
+  .UseConfiguration(configuration)
+  .UseSchemaRegistry(configuration["KsqlDsl:SchemaRegistry:Url"]!)
+  .EnableLogging(LoggerFactory.Create(b => b.AddConsole()))
+  .BuildContext<MyAppContext>();
+```
+
+## Configuration Binding (DTOs)
+```csharp
+var opts = configuration.GetSection("KsqlDsl").Get<KsqlDslOptions>();
+// Access topic-level settings
+var topics = opts.Topics;
+var common = opts.Common; // BootstrapServers, ClientId, ...
+// KafkaSubscriptionOptions for consumer tuning
+var sub = new Ksql.Linq.Configuration.Abstractions.KafkaSubscriptionOptions { GroupId = "my-group" };
+```
+
+## Produce / Consume with OnError
+```csharp
+await ctx.Set<MyEvent>().AddAsync(new MyEvent { Id = 1, Text = "hello" });
+
+await ctx.Set<MyEvent>()
+  .OnError(ErrorAction.Retry)
+  .ForEachAsync(e => { Console.WriteLine(e.Text); return Task.CompletedTask; });
+```
+
+## View / ToQuery (LINQ ⇒ KSQL)
+```csharp
+modelBuilder.Entity<OrderView>().ToQuery(q => q
+  .From<Order>()
+  .Where(o => o.Amount > 0)
+  .Select(o => new OrderView { Id = o.Id, Amount = o.Amount }));
+```
+
+## WindowStart in Projection
+```csharp
+.GroupBy(r => new { r.Broker, r.Symbol })
+.Select(g => new Bar1m {
+  Broker = g.Key.Broker, Symbol = g.Key.Symbol,
+  BucketStart = g.WindowStart(), Close = g.LatestByOffset(x => x.Bid)
+});
+```
+
+## TimeBucket Snapshots and Wait
+```csharp
+// Immediate snapshot
+var rows = await Ksql.Linq.TimeBucket.ReadAsync<BarRow>(ctx, Runtime.Period.Minutes(1), new[] { "BRK", "SYM" }, CancellationToken.None);
+
+// Wait for a specific bucket, then list
+var ok = await Ksql.Linq.TimeBucket.WaitForBucketAsync<BarRow>(ctx, Runtime.Period.Minutes(1), new[] { "BRK", "SYM" }, bucketStartUtc, tolerance: TimeSpan.FromSeconds(1), timeout: TimeSpan.FromSeconds(30));
+if (ok) {
+  var list = await Ksql.Linq.Runtime.TimeBucket.Get<BarRow>(ctx, Runtime.Period.Minutes(1)).ToListAsync(CancellationToken.None);
+}
+```
+
+## KsqlDbResponse (low-level execute)
+```csharp
+IKsqlDbClient client = new MyKsqlDbClient(...);
+var exec  = new Ksql.Linq.Infrastructure.Ksql.KsqlExecutor(client);
+var res   = await exec.ExecuteStatementAsync("CREATE STREAM ...;");
+if (!res.IsSuccess) Console.WriteLine($"KSQL failed: {res.Message} (code={res.ErrorCode})");
+```
+
+## DLQ Read (IDlqClient)
+```csharp
+await foreach (var rec in ctx.Dlq.ReadAsync())
+{ Console.WriteLine(rec.RawText); }
+```
+
+## Join (quick example)
+```csharp
+modelBuilder.Entity<OrderWithCustomer>().ToQuery(q => q
+  .From<Order>()
+  .Join<Customer>((o, c) => o.CustomerId == c.Id)
+  .Select((o, c) => new OrderWithCustomer { OrderId = o.Id, CustomerName = c.Name }));
+```
+
+## Quick Checklist
+- Build context (KsqlContextBuilder)
+- Register model (OnModelCreating: b.Entity<T>())
+- Produce (Set<T>().AddAsync)
+- Consume (Set<T>().OnError(...).ForEachAsync)
+- Define view (ToQuery)
+- Read snapshots (TimeBucket.ReadAsync)
+- Low-level execute (KsqlDbResponse)
+
+## Minimal MyAppContext
+```csharp
+public sealed class MyAppContext : KsqlContext
+{
+  public MyAppContext(IConfiguration cfg, ILoggerFactory lf) : base(cfg, lf) {}
+  protected override void OnModelCreating(IModelBuilder b)
+    => b.Entity<MyEvent>();
+}
+```
+
+See also: [Public API (complete list)](Public-API.md)
