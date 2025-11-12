@@ -66,3 +66,9 @@ Notes
 - Observation/monitoring: [Observation-Events](Observation-Events)
 - Lag monitoring/tuning: [Lag-Monitoring-and-Tuning](Lag-Monitoring-and-Tuning)
 - Initial ops reference: [Observation-Events](Observation-Events)
+<<<<<<< HEAD
+=======
+
+
+See also: [Operations-Startup-Warmup](Operations-Startup-Warmup) for read-only warmup pattern.
+>>>>>>> 45508548de158400df84cf74fe6cc1326d4acaef

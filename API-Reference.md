@@ -94,6 +94,7 @@ WHERE Amount > 0;
 ---
 
 See also: [API-Workflow](API-Workflow), [Appsettings](Appsettings), [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ), [Tumbling-Overview](Tumbling-Overview)
+<<<<<<< HEAD
 
 ---
 
@@ -203,3 +204,5 @@ public sealed class MyAppContext : KsqlContext
 ```
 
 See also: [Public API (complete list)](Public-API.md)
+=======
+>>>>>>> 45508548de158400df84cf74fe6cc1326d4acaef
