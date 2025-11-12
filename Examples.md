@@ -68,3 +68,8 @@ dotnet run
 - KSQL API usage: [KSQL-API](KSQL-API)
 - Configuration details: [Configuration-Reference](Configuration-Reference)
 - Getting started: [Quick-Start](Quick-Start)
+
+## Advanced API samples
+- Options (validation/timeouts): [Examples-Options-Validation-Timeouts](Examples-Options-Validation-Timeouts)
+- Custom executor (IKsqlExecutor): [Examples-Custom-Executor](Examples-Custom-Executor)
+- Response inspection (KsqlDbResponse): [Examples-Ksql-Response-Inspect](Examples-Ksql-Response-Inspect)

@@ -1,7 +1,7 @@
 Purpose: a hub page that separates “How to start”, “Observation events”, and “Lag monitoring/tuning”, and links to each.
 
 ## Recommended path
-- Startup (How to): [Operations-Startup](Operations-Startup)
+- Startup (How to): [Operations-Startup](Operations-Startup) · Warmup: [Operations-Startup-Warmup](Operations-Startup-Warmup)
 - Observation events and monitoring: [Observation-Events](Observation-Events)
 - Lag monitoring and tuning: [Lag-Monitoring-and-Tuning](Lag-Monitoring-and-Tuning)
 
