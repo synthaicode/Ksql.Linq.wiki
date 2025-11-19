@@ -135,6 +135,51 @@ In the example, `bar_1m_live` inherits from `bar_1m` but is overridden by its co
 
 ---
 
+### 1.3 ksqlDB runtime/warmup/timeouts (v0.9.6+)
+
+Keys under `KsqlDsl` for startup/warmup and ksqlDB HTTP calls.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `KsqlDdlRetryCount` | 5 | DDL retries (`CREATE STREAM/TABLE`, CSAS/CTAS). Attempts = retries + 1. |
+| `KsqlDdlRetryInitialDelayMs` | 1000 | Initial backoff (ms) for DDL retries. |
+| `KsqlQueryRunningConsecutiveCount` | 5 | Required consecutive RUNNING observations (SHOW QUERIES). |
+| `KsqlQueryRunningPollIntervalMs` | 2000 | Poll interval (ms) while waiting for RUNNING. |
+| `KsqlQueryRunningStabilityWindowSeconds` | 15 | Additional stability window after RUNNING detected. |
+| `KsqlQueryRunningTimeoutSeconds` | 180 | Total timeout for query startup. Env fallback: `KSQL_QUERY_RUNNING_TIMEOUT_SECONDS`. |
+| `KsqlWarmupDelayMs` | 3000 | Base delay before first DDL warmup. |
+| `KsqlSimpleEntityWarmupSeconds` | 15 | Warmup window for simple-entity DDL. |
+| `KsqlQueryEntityWarmupSeconds` | 10 | Warmup window for query-entity DDL. |
+| `KsqlEntityDdlVisibilityTimeoutSeconds` | 12 | Timeout for DDL visibility checks (metadata). |
+| `KsqlHttpTimeoutSeconds` | 60 | ksqlDB REST call timeout. |
+
+Example:
+
+```json
+"KsqlDsl": {
+  "KsqlDbUrl": "http://127.0.0.1:18088",
+
+  "KsqlDdlRetryCount": 5,
+  "KsqlDdlRetryInitialDelayMs": 1000,
+
+  "KsqlQueryRunningConsecutiveCount": 5,
+  "KsqlQueryRunningPollIntervalMs": 2000,
+  "KsqlQueryRunningStabilityWindowSeconds": 15,
+  "KsqlQueryRunningTimeoutSeconds": 180,
+
+  "KsqlWarmupDelayMs": 3000,
+  "KsqlSimpleEntityWarmupSeconds": 15,
+  "KsqlQueryEntityWarmupSeconds": 10,
+  "KsqlEntityDdlVisibilityTimeoutSeconds": 12,
+
+  "KsqlHttpTimeoutSeconds": 60
+}
+```
+
+> Note: These knobs are available starting with v0.9.6.
+
+---
+
 ### 1.4 Entities (table cache settings)
 
 `KsqlDsl:Entities` maps to `Ksql.Linq.Configuration.EntityConfiguration`.
