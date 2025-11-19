@@ -68,3 +68,4 @@ dotnet run
 - KSQL API usage: [KSQL-API](KSQL-API)
 - Configuration details: [Configuration-Reference](Configuration-Reference)
 - Getting started: [Quick-Start](Quick-Start)
+- CLI usage: [CLI-Usage](CLI-Usage)

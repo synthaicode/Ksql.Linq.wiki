@@ -33,6 +33,7 @@
 - [Appsettings](Appsettings)
 - [Appsettings-Kafka](Appsettings-Kafka)
 - [Examples](Examples)
+- [CLI-Usage](CLI-Usage)
 
 **Reference**
 - [API-Reference](API-Reference)
