@@ -22,7 +22,7 @@ These map to the `KsqlDsl` section and typically do not need code changes.
 
 - Current: `GetQueryRunningTimeout()` returns 180 s; can be overridden only via `KSQL_QUERY_RUNNING_TIMEOUT_SECONDS` env var (not via appsettings).
 - Need: Adjust how long to wait for queries to start (long for prod, shorter for dev).
-- Action: Add `KsqlQueryRunningTimeoutSeconds` to `KsqlDslOptions` and use it in `KsqlContext`; env var becomes fallback when appsettings is absent.
+- Action: Add `KsqlQueryRunningTimeoutSeconds` to `KsqlDslOptions` and use it in `KsqlContext`; **as of v0.9.7, environment variable fallback is removed—configure via appsettings.**
 
 ### 2.2 DDL-phase warmup waits
 
@@ -76,7 +76,7 @@ These map to the `KsqlDsl` section and typically do not need code changes.
 
 ## 4. Implementation notes
 
-- Add `KsqlQueryRunningTimeoutSeconds` to `KsqlDslOptions`; keep env var `KSQL_QUERY_RUNNING_TIMEOUT_SECONDS` as a fallback.
+- Add `KsqlQueryRunningTimeoutSeconds` to `KsqlDslOptions` (v0.9.6+); **env var fallback removed in v0.9.7**.
 - Extend warmup handling in `SchemaRegistrar`: wire `KsqlWarmupDelayMs`, `KsqlSimpleEntityWarmupSeconds`, `KsqlQueryEntityWarmupSeconds`, and `KsqlEntityDdlVisibilityTimeoutSeconds` into the warmup/wait paths.
 - Add `KsqlHttpTimeoutSeconds` and pass it to `KsqlDbClient` REST calls (fallback 60 s).
 - For physical tests, move wait/retry parameters into appsettings so scripts do not need inline edits.

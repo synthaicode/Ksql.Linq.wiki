@@ -146,7 +146,7 @@ Keys under `KsqlDsl` for startup/warmup and ksqlDB HTTP calls.
 | `KsqlQueryRunningConsecutiveCount` | 5 | Required consecutive RUNNING observations (SHOW QUERIES). |
 | `KsqlQueryRunningPollIntervalMs` | 2000 | Poll interval (ms) while waiting for RUNNING. |
 | `KsqlQueryRunningStabilityWindowSeconds` | 15 | Additional stability window after RUNNING detected. |
-| `KsqlQueryRunningTimeoutSeconds` | 180 | Total timeout for query startup. Env fallback: `KSQL_QUERY_RUNNING_TIMEOUT_SECONDS`. |
+| `KsqlQueryRunningTimeoutSeconds` | 180 | Total timeout for query startup. |
 | `KsqlWarmupDelayMs` | 3000 | Base delay before first DDL warmup. |
 | `KsqlSimpleEntityWarmupSeconds` | 15 | Warmup window for simple-entity DDL. |
 | `KsqlQueryEntityWarmupSeconds` | 10 | Warmup window for query-entity DDL. |
