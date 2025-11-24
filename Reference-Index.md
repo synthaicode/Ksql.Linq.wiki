@@ -16,6 +16,7 @@ Purpose: Central entry point to reference documentation. Use these links to navi
 - DDL/Topic policy: [Ddl-Topic-Policy](Ddl-Topic-Policy)
 - Schema Registry policy: [Schema-Registry-Policy](Schema-Registry-Policy)
 - Architecture overview: [Architecture-Overview](Architecture-Overview)
+- Tumbling fault tolerance: [Tumbling-Fault-Tolerance](Tumbling-Fault-Tolerance)
 
 ## Operations (related)
 - Observation events: [Observation-Events](Observation-Events)
