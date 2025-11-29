@@ -2,7 +2,7 @@ Purpose: How to consume Tumbling outputs (live and base) and handle consumer beh
 
 ## Live consumption (`*_live`)
 ```csharp
-await ctx.Set<Bar1m>().ForEachAsync(bar =>
+await ctx.Set<Bar1mLive>().ForEachAsync(bar =>
 {
   Console.WriteLine($"{bar.Symbol}@{bar.BucketStart:o}: {bar.Close}");
   return Task.CompletedTask;
@@ -22,7 +22,7 @@ Auto commit is simplest; for precise control use manual commit.
 
 Auto commit (simple)
 ```csharp
-await ctx.Set<Bar1m>().ForEachAsync(bar =>
+await ctx.Set<Bar1mLive>().ForEachAsync(bar =>
 {
   Process(bar);
   return Task.CompletedTask;
@@ -31,10 +31,10 @@ await ctx.Set<Bar1m>().ForEachAsync(bar =>
 
 Manual commit (ensure completion before acknowledging)
 ```csharp
-await ctx.Set<Bar1m>().ForEachAsync((bar, headers, meta) =>
+await ctx.Set<Bar1mLive>().ForEachAsync((bar, headers, meta) =>
 {
   ProcessWithRetry(bar);
-  ctx.Set<Bar1m>().Commit(bar);
+  ctx.Set<Bar1mLive>().Commit(bar);
   return Task.CompletedTask;
 }, autoCommit: false);
 ```

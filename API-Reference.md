@@ -141,12 +141,13 @@ modelBuilder.Entity<OrderView>().ToQuery(q => q
   .Select(o => new OrderView { Id = o.Id, Amount = o.Amount }));
 ```
 
-## WindowStart in Projection
+## WindowStart usage (logical bucket)
 ```csharp
 .GroupBy(r => new { r.Broker, r.Symbol })
 .Select(g => new Bar1m {
   Broker = g.Key.Broker, Symbol = g.Key.Symbol,
-  BucketStart = g.WindowStart(), Close = g.LatestByOffset(x => x.Bid)
+
+  Close = g.LatestByOffset(x => x.Bid)
 });
 ```
 

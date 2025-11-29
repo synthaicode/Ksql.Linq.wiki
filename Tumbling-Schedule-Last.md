@@ -107,7 +107,6 @@ modelBuilder.Entity<Bar5m>().ToQuery(q => q.From<Tick>()
   .Select(g => new Bar5m {
     Broker = g.Key.Broker,
     Symbol = g.Key.Symbol,
-    BucketStart = g.WindowStart(),
     Open = g.EarliestByOffset(x => x.Bid),
     High = g.Max(x => x.Bid),
     Low  = g.Min(x => x.Bid),
@@ -134,7 +133,7 @@ modelBuilder.Entity<Bar1h>().ToQuery(q => q.From<Tick>()
   .Select(g => new Bar1h {
     Broker = g.Key.Broker,
     Symbol = g.Key.Symbol,
-    BucketStart = g.WindowStart(),
+
     Open = g.EarliestByOffset(x => x.Bid),
     High = g.Max(x => x.Bid),
     Low  = g.Min(x => x.Bid),

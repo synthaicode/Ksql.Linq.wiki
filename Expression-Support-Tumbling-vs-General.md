@@ -5,9 +5,6 @@ Purpose: Summarize expressions supported in tumbling pipelines versus general (n
 - `Tumbling(r => r.Timestamp, new Windows { Minutes = {...}, Hours = {...}, Days = {...}, Months = {...} }, grace: TimeSpan)`
 - Declare multiple frames at once; `grace` is user-specified per declaration (no automatic propagation).
 
-- Window bucket column
-  - `g.WindowStart()` in `Select(...)` (exactly once). Required for windowed outputs and acts as the bucket key.
-
 - Aggregates inside `Select(...)` (windowed group)
   - `g.EarliestByOffset(x => x.F)` → first by Kafka offset (Open)
   - `g.LatestByOffset(x => x.F)` → last by Kafka offset (Close)
@@ -27,12 +24,12 @@ Purpose: Summarize expressions supported in tumbling pipelines versus general (n
    - See: [Tumbling-Definition](Tumbling-Definition) and [Tumbling-Schedule-Last](Tumbling-Schedule-Last) for details and examples.
 
 - Date parts on window boundaries (Year/Month/Day/...)
-  - Recommended: use C# date parts on `g.WindowStart()` as shown above; they are computed in‑process by the LINQ hub.
+  - Recommended: when you need date parts, use C# members on `g.WindowStart()` as shown above; they are computed in-process by the LINQ hub and do not require adding a dedicated value column for WindowStart.
   - Optional: the builder can emit EXTRACT‑based mappings for non‑hub queries, but some ksqlDB versions limit such projections (see advanced_rules.md §4). Computing in C# is the portable path for tumbling.
 
 Notes
-- Include `WindowStart()` exactly once. Column name is arbitrary; the analyzer detects the expression.
-- Configure business‑day boundaries with `TimeFrame<MarketSchedule>(..., dayKey: s => s.MarketDate)` when producing day/week/month bars.
+- If you choose to project `WindowStart()` as a value column, include it at most once; the analyzer treats it as the logical bucket expression.
+- Configure business-day boundaries with `TimeFrame<MarketSchedule>(..., dayKey: s => s.MarketDate)` when producing day/week/month bars.
 
 ## References
 - Function matrix: [Function-Support](Function-Support)

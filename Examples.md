@@ -41,7 +41,7 @@ dotnet run
 ## Windowing (time windows & aggregation)
 - `windowing`: Live aggregation (Push) and a 1-minute -> 5-minute roll-up atop TUMBLING basics.
   - Unified from `examples/tumbling-live-consumer` and `examples/rollup-1m-5m-verify`.
-- `continuation-schedule`: Continuation-based scheduling sample (use `Tumbling(..., continuation: true)` and include `WindowStart()` once in `Select`).
+- `continuation-schedule`: Continuation-based scheduling sample using `Tumbling(..., continuation: true)` over a market schedule.
 - `bar-1m-live-consumer`: Monitor `bar_1m_live` directly with a dedicated POCO.
 - `view-toquery`: Also demonstrates ToQuery-based joins; stream/stream joins should include a `Within(...)` window in the DSL (see Kafka-Ksql-Linq-User-Guide for details).
 
