@@ -1,4 +1,4 @@
-## CLI (design-time KSQL & Avro)
+## CLI (design-time KSQL, Avro & AI assist)
 
 `Ksql.Linq.Cli` is a .NET tool that can generate KSQL DDL scripts and Avro schemas from your design-time context (`KsqlContext` / `IDesignTimeKsqlContextFactory`).
 
