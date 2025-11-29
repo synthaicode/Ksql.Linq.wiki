@@ -52,6 +52,21 @@ modelBuilder.Entity<HourlyCount>().ToQuery(q => q
   .Select(g => new HourlyCount { Hour = g.Key, Count = g.Count() }));
 ```
 
+Stream/Stream join with time window:
+
+```csharp
+modelBuilder.Entity<OrderWithPayment>().ToQuery(q => q
+  .From<Order>()
+  .Join<Payment>((o, p) => o.OrderId == p.OrderId)
+  .Within(TimeSpan.FromMinutes(5))
+  .Select((o, p) => new OrderWithPayment 
+  { 
+    OrderId = o.OrderId, 
+    Amount = o.Amount, 
+    Paid = p.Paid 
+  }));
+```
+
 ---
 
 ## Messaging (Produce/Consume)

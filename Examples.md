@@ -43,6 +43,7 @@ dotnet run
   - Unified from `examples/tumbling-live-consumer` and `examples/rollup-1m-5m-verify`.
 - `continuation-schedule`: Continuation-based scheduling sample (use `Tumbling(..., continuation: true)` and include `WindowStart()` once in `Select`).
 - `bar-1m-live-consumer`: Monitor `bar_1m_live` directly with a dedicated POCO.
+- `view-toquery`: Also demonstrates ToQuery-based joins; stream/stream joins should include a `Within(...)` window in the DSL (see Kafka-Ksql-Linq-User-Guide for details).
 
 ## Error Handling (operations & reprocessing)
 - `error-handling`: Basics of `OnError`/Retry (introduces retry strategies).

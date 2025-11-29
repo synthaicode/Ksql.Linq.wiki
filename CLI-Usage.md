@@ -42,7 +42,9 @@ dotnet ksql avro ^
 
 ---
 
-## Main options (as of v0.9.5)
+## Main options
+
+The following options apply to `Ksql.Linq.Cli` 1.0.0 and later (earlier 0.9.x versions are mostly compatible unless otherwise noted).
 
 - `-p, --project` (required)  
   Path to the target project or DLL.  
@@ -61,6 +63,27 @@ dotnet ksql avro ^
 
 - `-v, --verbose`  
   Outputs detailed logs about CLI processing (target assembly, selected context, entities, output paths, etc.).
+
+---
+
+## AI-assisted workflows with `dotnet ksql ai-assist`
+
+`Ksql.Linq.Cli` also provides an `ai-assist` command that helps you use modern AI coding assistants (ChatGPT, Claude, Gemini, Copilot, etc.) together with Ksql.Linq.
+
+Basic flow:
+
+1. Ensure the CLI is installed (v1.0.0 or later):
+   ```bash
+   dotnet tool install --global Ksql.Linq.Cli --version 1.0.0
+   ```
+2. Copy the AI Assistant Guide (`AI_ASSISTANT_GUIDE.md`) to your clipboard:
+   ```bash
+   dotnet ksql ai-assist --copy
+   ```
+3. Paste it into your AI console and ask the assistant to act as a design partner for your Ksql.Linq project
+   (schema design, windowing strategy, CLI usage, etc.).
+
+The guide contains prompt patterns, recommended workflows, and anti-patterns tailored to Ksql.Linq, so AI suggestions stay aligned with the library’s model and conventions.
 
 ---
 
