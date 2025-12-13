@@ -7,6 +7,9 @@ Related pages:
 - [Hopping-Runtime](Hopping-Runtime)
 - [Hopping-Constraints](Hopping-Constraints)
 
+Sample entry point:
+- `examples/Hopping/HoppingSample.cs` (main repository)
+
 ## When to use
 
 - You need a rolling view such as `5m` window updated every `1m`.
@@ -69,4 +72,4 @@ Hopping with joins is validated as a pipeline rule:
 - Supported: Stream-to-Table join (lookup) followed by `Hopping` and `GroupBy`.
 - Rejected: `Hopping` before join, and Stream-to-Stream join for this pipeline.
 
-See: `tests/Query/Dsl/HoppingJoinValidationTests.cs` in the main repository.
+See the join ordering pattern in the sample: `examples/Hopping/HoppingSample.cs` (main repository).

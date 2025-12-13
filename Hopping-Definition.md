@@ -51,6 +51,5 @@ Use runtime helpers to query by key and time range instead of relying on window 
 
 ## Validation guards
 
-There is a unit-test guard that fixes the intended DDL shape (including “WindowStart is not projected as value”):
-- `tests/Query/Builders/HoppingSampleDdlTests.cs` (main repository)
-
+If you want a concrete, working end-to-end shape (DSL + model + runtime usage), start from:
+- `examples/Hopping/HoppingSample.cs` (main repository)
