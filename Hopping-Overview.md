@@ -2,6 +2,11 @@
 
 Hopping windows (a.k.a. sliding windows) aggregate events into overlapping time windows (e.g. “last 5 minutes”, advanced every 1 minute).
 
+Related pages:
+- [Hopping-Definition](Hopping-Definition)
+- [Hopping-Runtime](Hopping-Runtime)
+- [Hopping-Constraints](Hopping-Constraints)
+
 ## When to use
 
 - You need a rolling view such as `5m` window updated every `1m`.
@@ -65,4 +70,3 @@ Hopping with joins is validated as a pipeline rule:
 - Rejected: `Hopping` before join, and Stream-to-Stream join for this pipeline.
 
 See: `tests/Query/Dsl/HoppingJoinValidationTests.cs` in the main repository.
-

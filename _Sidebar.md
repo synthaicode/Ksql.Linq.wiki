@@ -25,6 +25,9 @@
 
 **Hopping**
 - [Hopping-Overview](Hopping-Overview)
+- [Hopping-Definition](Hopping-Definition)
+- [Hopping-Runtime](Hopping-Runtime)
+- [Hopping-Constraints](Hopping-Constraints)
 
 **Operations**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
