@@ -2,6 +2,9 @@
 
 This page lists the C# methods and properties that the LINQ-to-ksql translator maps to ksqlDB functions. Only query-usable mappings are included.
 
+Compatibility note:
+- As of 2025-12-12, some mappings changed for ksqlDB compatibility. See: [ksql function compatibility (20251212)](KSQL-Function-Compatibility-20251212).
+
 ## String
 
 | C# | ksqlDB | Notes |
@@ -14,8 +17,8 @@ This page lists the C# methods and properties that the LINQ-to-ksql translator m
 | `s.Split(delim)` | `SPLIT(s, delim)` | |
 | `s.PadLeft(len, pad)` | `LPAD(s, len, pad)` | |
 | `s.PadRight(len, pad)` | `RPAD(s, len, pad)` | |
-| `s.ToUpper()` | `UPPER(s)` | |
-| `s.ToLower()` | `LOWER(s)` | |
+| `s.ToUpper()` | `UCASE(s)` | ksqlDB dialect compatibility |
+| `s.ToLower()` | `LCASE(s)` | ksqlDB dialect compatibility |
 | `Left(s, n)` | `SUBSTRING(s, 1, n)` | helper |
 | `Right(s, n)` | `SUBSTRING(s, LEN(s)-n+1, n)` | helper; implementation clamps lower bound to 1 |
 
@@ -36,12 +39,12 @@ This page lists the C# methods and properties that the LINQ-to-ksql translator m
 
 | C# | ksqlDB | Notes |
 | --- | --- | --- |
-| `dt.Year` | `EXTRACT(YEAR FROM dt)` | |
-| `dt.Month` | `EXTRACT(MONTH FROM dt)` | |
+| `dt.Year` | `CAST(TIMESTAMPTOSTRING(CAST(dt AS BIGINT), 'yyyy', 'UTC') AS INT)` | window-bound timestamps are often epoch-millis |
+| `dt.Month` | `CAST(TIMESTAMPTOSTRING(CAST(dt AS BIGINT), 'MM', 'UTC') AS INT)` | |
 | `dt.Day` | `DAYOFMONTH(dt)` | |
-| `dt.Hour` | `EXTRACT(HOUR FROM dt)` | |
-| `dt.Minute` | `EXTRACT(MINUTE FROM dt)` | |
-| `dt.Second` | `EXTRACT(SECOND FROM dt)` | |
+| `dt.Hour` | `CAST(TIMESTAMPTOSTRING(CAST(dt AS BIGINT), 'HH', 'UTC') AS INT)` | |
+| `dt.Minute` | `CAST(TIMESTAMPTOSTRING(CAST(dt AS BIGINT), 'mm', 'UTC') AS INT)` | |
+| `dt.Second` | `CAST(TIMESTAMPTOSTRING(CAST(dt AS BIGINT), 'ss', 'UTC') AS INT)` | |
 | `dt.DayOfWeek` | `DAYOFWEEK(dt)` | |
 | `dt.DayOfYear` | `DAYOFYEAR(dt)` | |
 | `WeekOfYear(dt)` | `CAST(FORMAT_TIMESTAMP(dt, 'w', 'UTC') AS INT)` | |

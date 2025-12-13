@@ -23,6 +23,9 @@
 - [Tumbling-Schedule-Last](Tumbling-Schedule-Last)
 - [Tumbling-Migration](Tumbling-Migration)
 
+**Hopping**
+- [Hopping-Overview](Hopping-Overview)
+
 **Operations**
 - [Produce-Consume-and-DLQ](Produce-Consume-and-DLQ)
 - [Operations-Startup-and-Monitoring (Index)](Operations-Startup-and-Monitoring-Index)
@@ -45,4 +48,5 @@
 - [Ddl-Topic-Policy](Ddl-Topic-Policy)
 - [Constraints-Decimal](Constraints-Decimal)
 - [Schema-Registry-Policy](Schema-Registry-Policy)
+- [ksql function compatibility (20251212)](KSQL-Function-Compatibility-20251212)
 - [Reference-Index](Reference-Index)
